@@ -34,6 +34,20 @@ Cited question answering is next (see [the roadmap](docs/roadmap.md)).
     scored below meaning alone, so the app does not use it.
   - All three are scored on a fixed set of questions with known answer pages (see
     [backend/evaluation](backend/evaluation/README.md)).
+- Questions answered from your own documents, citing the pages used (retrieval-augmented generation):
+  - The five passages closest in meaning are sent to an open model, `openai/gpt-oss-120b`, on
+    [Groq's free plan](https://console.groq.com), which must answer only from them and cite them as
+    `[1]`, `[2]`. Citations to passages it was not given are removed, and an answer that cites nothing
+    is not shown.
+  - When the documents do not hold the answer it says so instead of guessing: questions far from every
+    passage are declined before any model call, and the model replies `NOT_FOUND` for the rest.
+  - When the free quota is used up, the model fails or no key is set, the answer quotes the closest
+    sentences from the documents instead, with their pages. The app never switches to a paid model.
+  - A daily limit per user (20 by default). Usage is recorded without the question or answer text.
+  - Scored on the 40 retrieval questions plus 14 the documents cannot answer: with Groq, 0.775 of answers
+    state the expected facts, 0.875 cite a page holding the answer, and all 14 unanswerable questions are
+    declined; 4 answers misread a correctly cited page, so the app asks readers to check citations (see
+    [backend/evaluation/answers](backend/evaluation/answers/README.md)).
 - A browser-only demo mode (`VITE_DEMO_MODE=true`) that extracts text with pdf.js and keeps it
   in the browser, for running the UI without a backend.
 
@@ -78,7 +92,8 @@ flowchart LR
     UI[React + TypeScript on Vercel] -->|HTTPS, /api rewrite| CADDY[Caddy TLS on EC2]
     CADDY --> API[FastAPI]
     API --> PDF[pypdf extraction]
-    API --> DB[(PostgreSQL)]
+    API --> DB[(PostgreSQL + pgvector)]
+    API -->|question + retrieved passages| LLM[Groq free plan: gpt-oss-120b]
     CI[GitHub Actions] -->|OIDC + SSM| API
 ```
 
@@ -92,7 +107,8 @@ a single shared EC2 host. Details, costs and runbooks are in [deploy/README.md](
 | Frontend | React 19, TypeScript, Vite |
 | Data | PostgreSQL 16 |
 | Search | pgvector (HNSW) with local BGE-small-en-v1.5 embeddings via ONNX Runtime; PostgreSQL full-text search; both over page-linked chunks |
-| Tests | pytest (API, auth, validation, isolation, classifier; search and data migrations on real PostgreSQL), Alembic up/down, Playwright end-to-end, retrieval evaluation |
+| Question answering | Semantic retrieval, then `openai/gpt-oss-120b` on Groq's free plan (OpenAI-compatible API over httpx) with checked page citations; local quoted-sentence fallback |
+| Tests | pytest (API, auth, validation, isolation, classifier; search and data migrations on real PostgreSQL), Alembic up/down, Playwright end-to-end, retrieval and answer evaluation |
 | Delivery | Docker Compose, GitHub Actions, AWS EC2 + Systems Manager, GitHub OIDC, Caddy, Vercel |
 
 ## Run it locally

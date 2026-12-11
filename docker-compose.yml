@@ -25,6 +25,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-docai_dev}:${POSTGRES_PASSWORD:-change_me_local_only}@postgres:5432/${POSTGRES_DB:-docai_local}
       JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-0123456789}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
       APP_ENV: development
     depends_on:
       postgres:

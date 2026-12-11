@@ -99,6 +99,30 @@ docker exec docai-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d docai_local -c "
 Users can retry a failed job from the reader ("Try again"). A job cut off by a deploy or restart is
 requeued automatically after 30 minutes.
 
+## Question answering (Groq)
+
+Written answers need a free Groq API key in `/opt/docai/.env` as `GROQ_API_KEY=...` (create it at
+console.groq.com; no card is needed for the free plan). Without it the API still answers, by quoting
+the closest sentences. Adding or changing the key is a change to the host: recreate only the API
+container afterwards, as a deploy does:
+
+```bash
+cd /opt/docai && GIT_SHA=$(git rev-parse HEAD) docker compose -p docai -f deploy/compose.prod.yml --env-file .env up -d --no-deps api
+```
+
+- The key is sent only to `api.groq.com`. The question and up to five retrieved passages from the
+  user's own documents go to Groq with each question; Groq's documentation says it does not keep
+  prompts or responses by default.
+- The free plan's limits are per Groq organisation (about 8,000 tokens a minute and 200,000 a day for
+  `openai/gpt-oss-120b` when this was written; check the account's Limits page). A question uses about
+  2,000 tokens. When Groq answers 429 the API stops calling it for the time it asks (60 s if it does not
+  say) and quotes sentences meanwhile. It never switches to a paid model.
+- Per-user limit: `QUESTIONS_PER_DAY` (20 by default). To see usage (read-only; no question text is stored):
+
+```bash
+docker exec docai-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d docai_local -c "select date(created_at), outcome, fallback_reason, count(*), sum(prompt_tokens + completion_tokens) as tokens from question_usage group by 1, 2, 3 order by 1 desc"'
+```
+
 ## Rules for the shared host
 
 - Never run `docker compose down -v`, or recreate the `postgres` service, on the host: the

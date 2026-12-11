@@ -5,11 +5,12 @@ import Reader from './components/Reader';
 import UploadPanel from './components/UploadPanel';
 import ModelCardDialog from './components/ModelCardDialog';
 import SearchPanel from './components/SearchPanel';
+import AskPanel from './components/AskPanel';
 import { classifyDocument, deleteDocument, getAccount, listDocuments, processDocument, uploadDocument } from './api/documents';
 import { isHostedDemo } from './api/demo';
 import { ApiError, errorMessage, isAbort } from './api/request';
 import { plural } from './format';
-import { isProcessing, type DocumentSummary, type SearchHit } from './types';
+import { isProcessing, type DocumentSummary, type PageRef } from './types';
 
 type Feedback = { text: string; error?: boolean };
 
@@ -98,7 +99,7 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
     }
   }
 
-  function openHit(hit: SearchHit) {
+  function openHit(hit: PageRef) {
     setSelectedId(hit.document_id);
     setFocus({ id: hit.document_id, page: hit.page_number, at: Date.now() });
   }
@@ -137,13 +138,14 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
     </header>
     <main className="wrap workspace">
       <h1>Document workspace</h1>
-      <p className="intro">Upload a PDF to read its text page by page{isHostedDemo ? '.' : ', see what type of document it is and search inside your documents.'}</p>
+      <p className="intro">Upload a PDF to read its text page by page{isHostedDemo ? '.' : ', see what type of document it is, search inside your documents and ask them questions.'}</p>
       {isHostedDemo && <p className="local-note"><strong>Browser-only workspace.</strong> Files and extracted text stay in this browser.</p>}
       <UploadPanel uploading={uploading} onUpload={upload} onInvalid={text => setFeedback({ text, error: true })} />
       {feedback && <div className={`feedback ${feedback.error ? 'error' : 'success'}`} role={feedback.error ? 'alert' : 'status'}>
         <span>{feedback.text}</span>
         <button type="button" className="dismiss" aria-label="Dismiss message" onClick={() => setFeedback(null)}>×</button>
       </div>}
+      {!isHostedDemo && documents.length > 0 && <AskPanel onOpen={openHit} onError={reportError} />}
       {!isHostedDemo && documents.length > 0 && <SearchPanel onOpen={openHit} onError={reportError} />}
       <div className="workspace-grid">
         <Library documents={documents} loading={loading} selectedId={selectedId} onSelect={setSelectedId} />

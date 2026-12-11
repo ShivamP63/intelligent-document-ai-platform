@@ -1,0 +1,1116 @@
+{
+  "method": "semantic retrieval + quoted sentences (no language model)",
+  "evaluated_at": "2026-12-11T08:22:09+00:00",
+  "prompt_version": "answer-v1",
+  "settings": {
+    "passages": 5,
+    "min_score": 0.55
+  },
+  "corpus": {
+    "documents": 40,
+    "chunks": 1573
+  },
+  "question_sets": {
+    "answerable": 40,
+    "unanswerable": 14
+  },
+  "summary": {
+    "answerable": {
+      "questions": 40,
+      "outcomes": {
+        "answered": 0,
+        "quoted": 40,
+        "not_found": 0
+      },
+      "retrieval_success": 0.925,
+      "answer_correct": 0.675,
+      "citation_correct": 0.8,
+      "correct_and_grounded": 0.675,
+      "wrongly_declined": 0.0
+    },
+    "unanswerable": {
+      "questions": 14,
+      "outcomes": {
+        "answered": 0,
+        "quoted": 12,
+        "not_found": 2
+      },
+      "correctly_declined": 0.1429
+    },
+    "latency_ms": {
+      "median": 884.5,
+      "p90": 1114
+    },
+    "tokens_per_model_call": {
+      "calls": 0,
+      "mean": null,
+      "max": null
+    },
+    "top_score": {
+      "answerable_min": 0.6485,
+      "unanswerable_max": 0.7496
+    }
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "answerable": true,
+      "question": "What share of the revenue management software market does RealPage control?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "RealPage currently offers three revenue management systems to landlords: YieldStar, AI Revenue Management (AIRM), and Lease Rent Options (LRO). [1] RealPage acquired its other revenue management software, LRO, in 2017. [1]",
+      "cited": [
+        "2025-21966 p3"
+      ],
+      "top_score": 0.8329,
+      "latency_ms": 818,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": true,
+      "grounded": false
+    },
+    {
+      "id": "q02",
+      "answerable": true,
+      "question": "How long is public comment invited on the RealPage settlement?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Any person who wishes to comment should do so within 60 days of the date of publication of this Competitive Impact Statement in the Federal Register, or within 60 days of the first date of publication in a newspaper of the summary of this Competitive Impact Statement, whichever is later. [1] Mailed and hand- delivered comments must be received by the close of the comment period. \u2022 Public Inspection: Please follow the search instructions on https:// www.regulations.gov to view the public comments. [3]",
+      "cited": [
+        "2025-21966 p49",
+        "2025-19623 p1"
+      ],
+      "top_score": 0.7181,
+      "latency_ms": 972,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": false,
+      "correct": true,
+      "cites_answer_page": false,
+      "grounded": true
+    },
+    {
+      "id": "q03",
+      "answerable": true,
+      "question": "What does a property manager have to give when turning down a price recommendation?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "The property manager knows that these recommendation rejections and accompanying justifications will be sent to a RealPage pricing advisor.4 If the pricing advisor disagrees with the rejection or justification, the disagreement is escalated for resolution to a landlord\u2019s regional manager, who typically supervises the property manager. 65. [1] RealPage succinctly summarized for landlords the effect of using AIRM and YieldStar in down markets: it \u2018\u2018curbs [clients\u2019] instincts to respond to down-market conditions by either dramatically lowering price or by holding price when they are losing velocity and/or occupancy.\u2019\u2019 These tools instill pricing discipline in landlords, curbing normal fully independent competitive reactions by substituting them with interdependent decision- making (i.e., through the use of pricing recommendations based on shared, competitively sensitive information). [2]",
+      "cited": [
+        "2025-21966 p8",
+        "2025-21966 p14"
+      ],
+      "top_score": 0.7969,
+      "latency_ms": 978,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": true,
+      "grounded": false
+    },
+    {
+      "id": "q04",
+      "answerable": true,
+      "question": "How close to the suggested price does a final price need to be to count as accepted?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Standard of Review Under the APPA for the Proposed Final Judgment Under the Clayton Act and APPA, proposed Final Judgments, or \u2018\u2018consent decrees,\u2019\u2019 in antitrust cases brought by the United States are subject to a 60-day comment period, after which the Court shall determine whether entry of the proposed Final Judgment \u2018\u2018is in the public interest.\u2019\u2019 15 U.S.C. 16(e)(1). [1] Widening the definition of acceptance even slightly to account for partial acceptances illustrates the influence of recommendations: nearly 60% of final floor plan prices are within 2.5% of RealPage\u2019s recommendation, and more than 85% are within 5% of RealPage\u2019s recommendation. 74. [2]",
+      "cited": [
+        "2025-21966 p49",
+        "2025-21966 p9"
+      ],
+      "top_score": 0.7217,
+      "latency_ms": 823,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": true,
+      "grounded": false
+    },
+    {
+      "id": "q05",
+      "answerable": true,
+      "question": "In how many zip codes does a RealPage pricing advisor handle properties of different landlords?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "In at least 683 zip codes, within 96 core- based statistical areas, a RealPage pricing advisor has responsibility for properties managed by different landlords. [1] RealPage offers landlords pricing advisory services. [2]",
+      "cited": [
+        "2025-21966 p9",
+        "2025-21966 p8"
+      ],
+      "top_score": 0.821,
+      "latency_ms": 1303,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q06",
+      "answerable": true,
+      "question": "When must the defendant designate an antitrust compliance officer?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Within 30 days of entry of the Stipulation and Order, Defendant must designate an antitrust compliance officer. [1] Defendant must identify to the United States the antitrust compliance officer\u2019s name, business address, telephone number, and email address. [1]",
+      "cited": [
+        "2025-21966 p42"
+      ],
+      "top_score": 0.8524,
+      "latency_ms": 883,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q07",
+      "answerable": true,
+      "question": "How does the final judgment define a floor plan?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "A floor plan is a grouping of units that share similar characteristics, such as the number of bedrooms and bathrooms and square footage. [1] Standard of Review Under the APPA for the Proposed Final Judgment Under the Clayton Act and APPA, proposed Final Judgments, or \u2018\u2018consent decrees,\u2019\u2019 in antitrust cases brought by the United States are subject to a 60-day comment period, after which the Court shall determine whether entry of the proposed Final Judgment \u2018\u2018is in the public interest.\u2019\u2019 15 U.S.C. 16(e)(1). [2]",
+      "cited": [
+        "2025-21966 p6",
+        "2025-21966 p49"
+      ],
+      "top_score": 0.6992,
+      "latency_ms": 1037,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": false,
+      "correct": true,
+      "cites_answer_page": false,
+      "grounded": true
+    },
+    {
+      "id": "q08",
+      "answerable": true,
+      "question": "Can the government look at the source code of the pricing program?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "RealPage must, upon request, provide the United States with documents describing how RealPage\u2019s software is trained and how it determines prices for properties, as well as changes to these processes. [1] Paragraph VIII.C requires RealPage to submit an annual certification from its General Counsel that RealPage has established and maintained this annual antitrust compliance policy and training, that pricing advisors have attested under penalty of perjury that they have not shared nonpublic, competitively sensitive data per Paragraph VI.A, and that RealPage has complied with the restrictions regarding use of nonpublic data and with certain product features, described above. [1]",
+      "cited": [
+        "2025-21966 p48"
+      ],
+      "top_score": 0.6485,
+      "latency_ms": 803,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": true,
+      "grounded": false
+    },
+    {
+      "id": "q09",
+      "answerable": true,
+      "question": "When do designations of confidentiality expire?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Designations of confidentiality expire 10 years after submission, \u2018\u2018unless the submitter requests and provides justification for a longer designation period.\u2019\u2019 See 28 CFR 16.7(b). [1] 48719 Federal Register / Vol. 90, No. 206 / Tuesday, October 28, 2025 / Proposed Rules disposition of the confidentiality claim under 40 CFR part 2 procedures, EPA is required to keep this information confidential. [3]",
+      "cited": [
+        "2025-21966 p43",
+        "2025-19673 p3"
+      ],
+      "top_score": 0.8412,
+      "latency_ms": 613,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q10",
+      "answerable": true,
+      "question": "Is there a lowest price the algorithm will never go under?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Using competitors\u2019 transactional data to calibrate and set the bounds of its model enables YieldStar and AIRM to decrease prices as little as possible in a down market. [1] 56301 Federal Register / Vol. 90, No. 232 / Friday, December 5, 2025 / Notices day\u2019s optimal price will result in less revenue than the previous day, the governor recommends the recent average price even though it is not optimal for the current day. [3]",
+      "cited": [
+        "2025-21966 p14",
+        "2025-21966 p16"
+      ],
+      "top_score": 0.6809,
+      "latency_ms": 1157,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": false,
+      "grounded": false
+    },
+    {
+      "id": "q11",
+      "answerable": true,
+      "question": "What did landlords share at the February 2020 industry event?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "In one such call in April 2020 with over 100 attendees, participants discussed a number of topics, including \u2018\u2018pricing and renewal strategies.\u2019\u2019 Several senior landlord executives, including a Greystar senior managing director and a CEO of another landlord, participated and shared their practices on new leases and renewals, use of renter payment plans, and use of YieldStar and other revenue management software. [1] At a February 2020 industry event, representatives from Cushman & Wakefield and two other landlords shared tips on collecting information on concessions and net effective rents from competitors. [2]",
+      "cited": [
+        "2025-21966 p11",
+        "2025-21966 p10"
+      ],
+      "top_score": 0.7047,
+      "latency_ms": 874,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q12",
+      "answerable": true,
+      "question": "What sulfur content must vessels' marine fuel meet?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Vessels operating in the area must burn low sulfur marine fuel, 1,000 ppm sulfur content (0.10% sulfur by weight). [1] As of January 1, 2020, the IMO limited sulfur in fuel for ships operating outside designated ECAs to 5,000 ppm sulfur content (0.50% sulfur by weight. [1]",
+      "cited": [
+        "2025-19713 p23"
+      ],
+      "top_score": 0.7608,
+      "latency_ms": 836,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q13",
+      "answerable": true,
+      "question": "How frequently are the air monitoring network samples gathered?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "The network is designed as well as possible to ensure the air monitoring data collected is representative of the air quality within the Alaska Class I areas. [1] monitoring network, which is used to measure visibility impairment caused by air pollution at the 156 Class I areas covered by the visibility program. 40 CFR 51.308(f)(6), (f)(6)(i), and (iv). [2]",
+      "cited": [
+        "2025-19713 p22",
+        "2025-19713 p6"
+      ],
+      "top_score": 0.6825,
+      "latency_ms": 693,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": true,
+      "grounded": false
+    },
+    {
+      "id": "q14",
+      "answerable": true,
+      "question": "Why would cleaner fuel for plants in Fairbanks be hard to supply?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "variability in fuel prices.198 Currently, there is no local low sulfur fuel oil refining in Fairbanks. [1] Thus, requiring sources in Fairbanks to fire lower sulfur fuel necessarily means transporting that fuel by truck or rail from southern Alaska. [1]",
+      "cited": [
+        "2025-19713 p18"
+      ],
+      "top_score": 0.7431,
+      "latency_ms": 984,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q15",
+      "answerable": true,
+      "question": "Which Alaska rule sections does EPA propose to approve and incorporate by reference into the SIP?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "In addition, as requested by the Alaska DEC in the submission, we are proposing to approve and incorporate by reference into the Alaska SIP at 40 CFR 52.70(c), two new regulatory provisions of Alaska Administrative Code Title 18 Environmental Conservation, Chapter 50 Air Quality Control (18 AAC 50), specifically, 18 AAC 50.025 and 18 AAC 50.265, State effective August 21, 2022. [2] areas.209 Additionally, Alaska implements a SIP-approved new source review program for both major and minor stationary sources as laid out in Articles 3 and 5 of 18 AAC 50, respectively. [3]",
+      "cited": [
+        "2025-19713 p2",
+        "2025-19713 p19"
+      ],
+      "top_score": 0.8032,
+      "latency_ms": 961,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q16",
+      "answerable": true,
+      "question": "Did haze at Simeonof really get worse since the baseline years?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "haze is visibility impairment that is produced by a multitude of anthropogenic sources and activities which are located across a broad geographic area and that emit pollutants that impair visibility. [2] Visibility impairment reduces the perception of clarity and color, as well as visible distance.4 To address regional haze visibility impairment, the 1999 RHR established an iterative planning process that requires both States in which Class I areas are located and States \u2018\u2018the emissions from which may reasonably be anticipated to cause or contribute to any impairment of visibility\u2019\u2019 in a Class I area to periodically submit SIP revisions to address such impairment. [2]",
+      "cited": [
+        "2025-19713 p2"
+      ],
+      "top_score": 0.6681,
+      "latency_ms": 836,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": false,
+      "grounded": false
+    },
+    {
+      "id": "q17",
+      "answerable": true,
+      "question": "What ad valorem duty did the Secretary recommend on buses?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "For example, the Secretary recommended that I impose a 25 percent ad valorem duty on MHDVs and key MHDVPs and a 10 percent ad valorem duty on buses. [1] 48457 Federal Register / Vol. 90, No. 202 / Wednesday, October 22, 2025 / Presidential Documents (14) The Secretary shall continue to monitor imports of MHDVs, certain MHDVPs, and buses. [2]",
+      "cited": [
+        "2025-19639 p2",
+        "2025-19639 p7"
+      ],
+      "top_score": 0.696,
+      "latency_ms": 608,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q18",
+      "answerable": true,
+      "question": "How much of the country's cargo is carried by big trucks?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "to the continuity of American critical infrastructure and economic stability, moving over 70 percent of the Nation\u2019s freight by weight, including essential goods like food, fuel, and medical supplies. 3. [1] The United States suffers 50 percent import penetration in Class 8 MHDVs\u2014the heaviest-duty trucks. [1]",
+      "cited": [
+        "2025-19639 p1"
+      ],
+      "top_score": 0.6564,
+      "latency_ms": 871,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q19",
+      "answerable": true,
+      "question": "How is the non-United States content of an MHDV calculated?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "The non-United States content of the MHDV shall be calculated by subtracting the value of the United States content in an MHDV from the total value of the MHDV. [1] (c) Only MHDVs that undergo final assembly in the United States are eligible to be included in this calculation. [2]",
+      "cited": [
+        "2025-19639 p3",
+        "2025-19639 p4"
+      ],
+      "top_score": 0.7714,
+      "latency_ms": 926,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q20",
+      "answerable": true,
+      "question": "Are MHDV knock-down kits eligible for import adjustment offsets?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Imports of MHDV knock-down kits or other equivalent parts compila- tions, as determined by CBP, shall not be eligible for import adjustment offsets of the sort specified in this clause. [1] Imports of MHDV knock-down kits or equivalent parts compilations, as determined by CBP, shall continue to be subject VerDate Sep<11>2014 15:42 Oct 21, 2025 Jkt 265001 PO 00000 Frm 00005 Fmt 4705 Sfmt 4790 E:\\FR\\FM\\22OCD0.SGM 22OCD0lotter on DSK11XQN23PROD with FR_PREZDOC0 [3]",
+      "cited": [
+        "2025-19639 p4",
+        "2025-19639 p3"
+      ],
+      "top_score": 0.8093,
+      "latency_ms": 772,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q21",
+      "answerable": true,
+      "question": "What portion of the domestic market should American-made heavy vehicles hold in the long run?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "From the 1950s through the 1990s, the United States was an undisputed leader in MHDV manufacturing, with iconic American brands like Ford, General Motors, Chrysler, and others producing nearly all MHDVs domestically. [1] the adjustment of MHDV imports should be a long-term stabilization of United States-produced MHDVs\u2019 market share at approximately 80 percent in order to achieve the adjustments\u2019 national security objective. 7. [2]",
+      "cited": [
+        "2025-19639 p1",
+        "2025-19639 p2"
+      ],
+      "top_score": 0.6845,
+      "latency_ms": 684,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q22",
+      "answerable": true,
+      "question": "When is the hazardous chemical inventory final rule effective?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "DATES: This final rule is effective on January 16, 2026 without further notice, unless the EPA receives adverse comment by December 17, 2025. [1] Compliance with these updates is required for the 2026 annual hazardous chemical inventory reporting year. [1]",
+      "cited": [
+        "2025-19921 p1"
+      ],
+      "top_score": 0.869,
+      "latency_ms": 825,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q23",
+      "answerable": true,
+      "question": "Will people get another chance to comment on this chemical reporting change?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "EPA is proposing these amendments based on our review of new and existing data for the chemical substances. [1] If a use that was not identified during the comment period is subsequently demonstrated to have been ongoing at the time the proposed rule was published, such information should be brought to EPA\u2019s attention immediately. [2]",
+      "cited": [
+        "2025-19673 p1",
+        "2025-19673 p3"
+      ],
+      "top_score": 0.7401,
+      "latency_ms": 815,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": false,
+      "correct": false,
+      "cites_answer_page": false,
+      "grounded": false
+    },
+    {
+      "id": "q24",
+      "answerable": true,
+      "question": "When must a revised SDS be submitted after discovering significant new information?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "(b) Within 30 days of a request by the LEPC, as provided in \u00a7 370.10(b), you must also submit an SDS for any hazardous chemical present at your facility for which you have not submitted an SDS. \u00a7 370.31 Do I have to update the information? [1] However, you must update the information in all of the following ways: (a) Submit a revised SDS after you discover significant new information concerning a hazardous chemical for which an SDS was submitted. [1]",
+      "cited": [
+        "2025-19921 p16"
+      ],
+      "top_score": 0.7656,
+      "latency_ms": 901,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": true,
+      "grounded": false
+    },
+    {
+      "id": "q25",
+      "answerable": true,
+      "question": "What does EPCRA mean?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "EPCRA means the Emergency Planning and Community Right-To- Know Act of 1986. [1] EPCRA section 311(e) defines the term hazardous chemical to have the same meaning as in 29 CFR 1910.1200(c), except for certain substances exempted in EPCRA section 311(e) [42 U.S.C. 11021(e)]. [2]",
+      "cited": [
+        "2025-19921 p13",
+        "2025-19921 p2"
+      ],
+      "top_score": 0.6566,
+      "latency_ms": 688,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q26",
+      "answerable": true,
+      "question": "How quickly does a plant have to answer when firefighters ask for its chemical list?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "responders need assistance in responding to a chemical accident at your facility. [2] or the fire department with jurisdiction over your facility requests that you submit Tier II information. \u00a7 370.11 [Reserved] \u00a7 370.12 What hazardous chemicals must I report under this part? [3]",
+      "cited": [
+        "2025-19921 p17",
+        "2025-19921 p14"
+      ],
+      "top_score": 0.7125,
+      "latency_ms": 990,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": false,
+      "grounded": false
+    },
+    {
+      "id": "q27",
+      "answerable": true,
+      "question": "Which term replaces material safety data sheet?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "(Material) Safety Data Sheet\u2014 The 2012 OSHA HCS replaced the term Material Safety Data Sheet (MSDS) with the term Safety Data Sheet (SDS) and also stated that these two terms mean the same thing, serve the same function, and communicate the same types of information. [1] Among these 2012 OSHA HCS amendments, OSHA replaced the term Material Safety Data Sheet (MSDS) with the term Safety Data Sheet (SDS) and also stated that these two terms mean the same thing. [3]",
+      "cited": [
+        "2025-19921 p10",
+        "2025-19921 p2"
+      ],
+      "top_score": 0.7774,
+      "latency_ms": 628,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q28",
+      "answerable": true,
+      "question": "Where must requests to the Drug Enforcement Administration Administrator be sent?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Such requests must be sent to: Drug Enforcement Administration, Attn: Administrator, 8701 Morrissette Drive, Springfield, Virginia 22152. [1] For informational purposes, a courtesy copy of requests for hearing and waivers of participation should also be sent to: (1) Drug Enforcement Administration, Attn: Hearing Clerk/OALJ, 8701 Morrissette Drive, Springfield, Virginia 22152; [1]",
+      "cited": [
+        "2025-22495 p1"
+      ],
+      "top_score": 0.7782,
+      "latency_ms": 558,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q29",
+      "answerable": true,
+      "question": "What fraction of small companies would be touched by scheduling this synthetic cannabinoid?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "However, any manufacturer that uses P2P methyl glycidic acid for legitimate P2P, methamphetamine, and amphetamine production would already be registered with DEA and have all security and other handling processes established because of the controls already in place on P2P, methamphetamine, and amphetamine, resulting in minimal cost to those entities. [1] On December 12, 2023, the previous Administrator published a temporary scheduling order in the Federal Register temporarily placing six synthetic cannabinoids (SCs) in schedule I of the CSA based on the finding that these substances pose an imminent threat to public safety.8 The six SCs temporarily controlled under the CSA were (1) MDMB-4en-PINACA; (2) methyl 2-[[1- (4-fluorobutyl)indole-3- carbonyl]amino]-3,3-dimethyl-butanoate (other name: 4F-MDMB- BUTICA); (3) 4F-MDMB-BICA); [3]",
+      "cited": [
+        "2025-19384 p5",
+        "2025-22495 p3"
+      ],
+      "top_score": 0.7044,
+      "latency_ms": 888,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": false,
+      "grounded": false
+    },
+    {
+      "id": "q30",
+      "answerable": true,
+      "question": "Is CUMYL-PEGACLONE an immediate precursor of a substance controlled under the CSA?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Whether the Substance is an Immediate Precursor of a Substance Already Controlled Under the CSA CUMYL-PEGACLONE is not an immediate precursor of any substance controlled under the CSA, as defined in 21 U.S.C. 802(23). [1] Background and Legal Authority On December 12, 2023, pursuant to 21 U.S.C. 811(h)(1), DEA published an order in the Federal Register temporarily placing CUMYL- PEGACLONE in schedule I of the CSA based upon a finding that this substance poses an imminent hazard to the public safety.1 That temporary order was effective upon the date of publication. [2]",
+      "cited": [
+        "2025-22495 p4",
+        "2025-22496 p1"
+      ],
+      "top_score": 0.8278,
+      "latency_ms": 886,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q31",
+      "answerable": true,
+      "question": "By when must the FAA receive comments on this proposed AD?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "The FAA must receive comments on this AD by January 30, 2026. [1] FAA\u20132025\u20133438; Project Identifier AD\u20132025\u201301163\u2013A\u2019\u2019 at the beginning of your comments. [2]",
+      "cited": [
+        "2025-22848 p1",
+        "2025-20085 p1"
+      ],
+      "top_score": 0.7993,
+      "latency_ms": 1041,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": true,
+      "grounded": false
+    },
+    {
+      "id": "q32",
+      "answerable": true,
+      "question": "What happens to planes that need an eddy current check every 50 flight hours?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "(5) Airplanes where eddy current inspections are required every 50 hours TIS as specified in paragraph (h)(3)(i) of this AD must have the wing spar replaced within 18 months after starting the eddy current inspections. [1] 51616 Federal Register / Vol. 90, No. 220 / Tuesday, November 18, 2025 / Proposed Rules (h) Reporting Requirement Within 30 days after performing the inspections required by paragraphs (g)(1)(i), (ii), and (iii) of this AD or within 30 days after the effective date of this AD, whichever occurs later, report the results of the inspections, including no findings, to the FAA at ecb-cos@faa.gov. [2]",
+      "cited": [
+        "2025-20085 p1",
+        "2025-20085 p4"
+      ],
+      "top_score": 0.7681,
+      "latency_ms": 1021,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q33",
+      "answerable": true,
+      "question": "What check is proposed for the hook helicopters use to carry loads?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "SUMMARY: The FAA proposes to adopt a new airworthiness directive (AD) for all Airbus Helicopters Model AS\u2013350B, AS 350BA, AS 350B1, AS 350B2, AS 350B3, and AS\u2013350D helicopters. [1] This proposed AD would also prohibit installing an affected cargo hook on any helicopter. [1]",
+      "cited": [
+        "2025-20085 p8"
+      ],
+      "top_score": 0.6937,
+      "latency_ms": 1648,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": false,
+      "cites_answer_page": true,
+      "grounded": false
+    },
+    {
+      "id": "q34",
+      "answerable": true,
+      "question": "How long do records of a listed chemical sale have to be kept?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Pursuant to 21 CFR 1310.04, such a record must be made and maintained for two years after the date of a transaction involving a listed chemical, provided the transaction is a regulated transaction. [1] (a) If you are required to comply with the hazardous chemical reporting requirements of this part, then by March 1 every year you must submit inventory information regarding any hazardous chemical present at your facility at any time during the previous calendar year in an amount equal to or in excess of its threshold level. [2]",
+      "cited": [
+        "2025-19384 p4",
+        "2025-19921 p16"
+      ],
+      "top_score": 0.7378,
+      "latency_ms": 1022,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q35",
+      "answerable": true,
+      "question": "Which transactions of P2P methyl glycidic acid shall be regulated?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "As such, all transactions of P2P methyl glycidic acid, regardless of size, shall be regulated. [2] Therefore, all transactions of chemical mixtures containing any quantity of P2P methyl glycidic acid shall be regulated pursuant to the CSA. [2]",
+      "cited": [
+        "2025-19384 p1"
+      ],
+      "top_score": 0.8531,
+      "latency_ms": 959,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q36",
+      "answerable": true,
+      "question": "Which kinds of state artificial intelligence laws should not be overridden by the proposed legislation?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "(b) The legislative recommendation called for in subsection (a) of this section shall not propose preempting otherwise lawful State AI laws relating to: (i) child safety protections; (ii) AI compute and data center infrastructure, other than generally applica- ble permitting reforms; (iii) State government procurement and use of AI; and (iv) other topics as shall be determined. [1] That evaluation of State AI laws shall, at a minimum, identify laws that require AI models to alter their truthful outputs, or that may compel AI developers or deployers to disclose or report information in a manner that would violate the First Amendment or any other provision of the Constitution. [3]",
+      "cited": [
+        "2025-23092 p3",
+        "2025-23092 p2"
+      ],
+      "top_score": 0.7587,
+      "latency_ms": 1359,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q37",
+      "answerable": true,
+      "question": "Which funds are states with onerous AI laws ineligible for?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "That Policy Notice must pro- vide that States with onerous AI laws identified pursuant to section 4 of this order are ineligible for non-deployment funds, to the maximum extent allowed by Federal law. [2] (b) The legislative recommendation called for in subsection (a) of this section shall not propose preempting otherwise lawful State AI laws relating to: (i) child safety protections; (ii) AI compute and data center infrastructure, other than generally applica- ble permitting reforms; (iii) State government procurement and use of AI; and (iv) other topics as shall be determined. [3]",
+      "cited": [
+        "2025-23092 p2",
+        "2025-23092 p3"
+      ],
+      "top_score": 0.6857,
+      "latency_ms": 1348,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q38",
+      "answerable": true,
+      "question": "How long may a mutual fund delay paying out shareholders who sell?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Applicants seek relief from section 22(e), subject to the requirements of Rule 6c\u201311, for an ETF Class to delay satisfaction of a redemption request for more than seven days if a local market holiday, or series of consecutive holidays, or the extended delivery cycles for transferring foreign investments to redeeming Authorized Participants, or the combination thereof, prevents timely delivery of the foreign investment included in the Basket. 7. [1] However, shareholders in the ETF Class who wish to reinvest their dividends will generally not be able to reinvest their dividends until several days later, after the cash payments have been received by the ETF Class shareholders for reinvestment, and then only to the extent the broker-dealer through which an investor buys the ETF Shares offers an ETF dividend reinvestment program. [2]",
+      "cited": [
+        "2025-19174 p4",
+        "2025-19174 p6"
+      ],
+      "top_score": 0.7473,
+      "latency_ms": 734,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q39",
+      "answerable": true,
+      "question": "Who prepares and delivers the Ongoing Advisor Report to the Board?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "To inform this finding, the Advisor will provide a written report to the Board pertaining to the Multi-Class ETF Fund (\u2018\u2018Ongoing Advisor Report\u2019\u2019). [2] To inform this periodic evaluation, the Advisor shall prepare and deliver to the Board of the Multi-Class ETF Fund the Ongoing Advisor Report as described in the application. [3]",
+      "cited": [
+        "2025-19174 p4",
+        "2025-19174 p7"
+      ],
+      "top_score": 0.6706,
+      "latency_ms": 730,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": true,
+      "grounded": true
+    },
+    {
+      "id": "q40",
+      "answerable": true,
+      "question": "Do comparable apartments need the same bedroom count?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Landlords recognize that units with different bedroom counts face different demand from renters. [1] When picking a property\u2019s \u2018\u2018peer set,\u2019\u2019 RealPage matches floorplans with the same number of bedrooms that are geographically proximate. [3]",
+      "cited": [
+        "2025-21966 p20",
+        "2025-21966 p12"
+      ],
+      "top_score": 0.7476,
+      "latency_ms": 891,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false,
+      "retrieved": true,
+      "correct": true,
+      "cites_answer_page": false,
+      "grounded": true
+    },
+    {
+      "id": "u01",
+      "answerable": false,
+      "question": "What is the population of Fairbanks, Alaska?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "The source emitted 213 tons sulfur dioxide in 2014 and after the shutdown, emitted less than 0.1 tons sulfur dioxide in 2019.219 Finally, in 2019, the University of Alaska Fairbanks replaced the Campus Power Plant\u2019s aging coal-fired boilers with a new coal-fired boiler equipped with an integrated fluidized bed limestone injection system to control SO2 emissions. [1] The Healy mine supplies the coal burned in Fairbanks.\u2019\u2019). 164 From the 2017 National Emissions Inventory, available at https://www.epa.gov/air-emissions- inventories/2017-national-emissions-inventory-nei- data/. 165 Fairbanks PM2.5 serious area SIP revisions submitted on December 13, 2019, and December 15, 2020. 166 Ibid. 167 See Alaska BACT withdrawal letter dated September 26, 2023, in the docket for this action. 168 State Air Quality Control Plan, Vol. [3]",
+      "cited": [
+        "2025-19713 p19",
+        "2025-19713 p16"
+      ],
+      "top_score": 0.6309,
+      "latency_ms": 998,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u02",
+      "answerable": false,
+      "question": "What is the federal minimum wage per hour?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Reporting ............................. 1 work-hour \u00d7 $85 per hour = $85 ................................ $0 ....................................... $85. [1] Report inspection results ............................................ 1 work-hour \u00d7 $85 per hour = $85 ............................. 0 $85. [3]",
+      "cited": [
+        "2025-21479 p3",
+        "2025-22848 p3"
+      ],
+      "top_score": 0.7054,
+      "latency_ms": 1114,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u03",
+      "answerable": false,
+      "question": "How much does it cost to renew a U.S. passport?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "Businesses that submit a SNUN would be subject to either a $37,000 user fee required by 40 CFR 700.45(c)(2)(ii) and (d), or, if they are a small business as defined at 13 CFR 121.201, a reduced user fee of $6,480 (40 CFR 700.45(c)(1)(ii) and (d)) per fiscal year 2022. [1] The FAA estimates the following costs to comply with this AD: ESTIMATED COSTS Action Labor cost Parts cost Cost per product Cost on U.S. operators Disconnecting connectors, capping and stowing wires (retained actions from AD 2022\u201315\u201306). 3 work-hours \u00d7 $85 per hour = $255 .. $0 .......................... $255 ...................... $79,560. [2]",
+      "cited": [
+        "2025-19673 p2",
+        "2025-21477 p3"
+      ],
+      "top_score": 0.6383,
+      "latency_ms": 811,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u04",
+      "answerable": false,
+      "question": "What is the speed limit on interstate highways in Texas?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "As of January 1, 2020, the IMO limited sulfur in fuel for ships operating outside designated ECAs to 5,000 ppm sulfur content (0.50% sulfur by weight. [1] If the most impaired days RPG in 2028 is above the URP (i.e., if visibility conditions are improving more slowly than the rate described by the URP), each State that contributes to visibility impairment in the Class I area must demonstrate, based on the four-factor analysis required under 40 CFR 51.308(f)(2)(i), that no additional emission reduction measures would be reasonable to include in its long-term strategy. 40 CFR 51.308(f)(3)(ii). [3]",
+      "cited": [
+        "2025-19713 p23",
+        "2025-19713 p6"
+      ],
+      "top_score": 0.5799,
+      "latency_ms": 862,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u05",
+      "answerable": false,
+      "question": "What is the boiling point of P2P methyl glycidic acid?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "methyl glycidic acid, regulation of chemical mixtures containing any amount of P2P methyl glycidic acid is necessary to prevent the illicit extraction, isolation, and use of P2P methyl glycidic acid. [2] 47676 Federal Register / Vol. 90, No. 189 / Thursday, October 2, 2025 / Proposed Rules ******* (41) P2P methyl glycidic acid (2-methyl-3-phenyloxirane-2-carboxylic acid; BMK glycidic acid) and its esters, its optical and geo- metric isomers, its salts, salts of its optical and geometric isomers and its esters, and any combination thereof, whenever the existence of such is possible, including the following: 8526 (i) Methyl ester of P2P methyl glycidic acid (methyl 2-methyl-3-phenyloxirane-2-carboxylate; P2P methyl glycidicate; BMK methyl glycidicate). [3]",
+      "cited": [
+        "2025-19384 p3",
+        "2025-19384 p7"
+      ],
+      "top_score": 0.7496,
+      "latency_ms": 1061,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u06",
+      "answerable": false,
+      "question": "When does Medicare open enrollment start each year?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "It also sunsets the coverage gap discount program (CGDP) after December 31, 2024, and amends the Social Security Act (the Act) to add section 1860D\u201314C, requiring the Secretary to establish a new Medicare Part D manufacturer discount program (MDP) beginning January 1, 2025. [1] The legislation extended Medicare coverage and payment of IOP services furnished by a CMHC beginning January 1, 2024, adding to the existing coverage and payment for PHP services in CMHCs. [2]",
+      "cited": [
+        "2025-19284 p2",
+        "2025-19284 p1"
+      ],
+      "top_score": 0.6538,
+      "latency_ms": 893,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u07",
+      "answerable": false,
+      "question": "What is the salary of RealPage's chief executive?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "RealPage acknowledges its market power and durable market position. [1] RealPage, Inc. et al., Civil Action No. 1:24\u2013cv\u201300710. [3]",
+      "cited": [
+        "2025-21966 p23",
+        "2025-21966 p1"
+      ],
+      "top_score": 0.632,
+      "latency_ms": 663,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u08",
+      "answerable": false,
+      "question": "What is the melting point of CUMYL-PEGACLONE?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "57537 Federal Register / Vol. 90, No. 236 / Thursday, December 11, 2025 / Proposed Rules 11 21 U.S.C. 812(b). data show that CUMYL-PEGACLONE has been encountered in the United States illicit drug market. [1] CUMYL-PEGACLONE Has a High Potential for Abuse CUMYL-PEGACLONE has a high potential for abuse, evidenced in part by data from in vitro binding affinity and functional activity studies, as well as by data from in vivo drug discrimination tests in animals. [2]",
+      "cited": [
+        "2025-22495 p4",
+        "2025-22495 p5"
+      ],
+      "top_score": 0.694,
+      "latency_ms": 820,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u09",
+      "answerable": false,
+      "question": "What is the capital city of Alaska?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "AK; Anchorage, AK; Big Lake, AK; Fairbanks, AK; Chandalar, AK, NDB; to Deadhorse, AK\u2019\u2019 and replace it with \u2018\u2018From Mount Moffett, AK, NDB; Dutch Harbor, AK, NDB; Cold Bay, AK; King Salmon, AK; INT King Salmon 053\u00b0 and Kenai, AK, 239\u00b0 radials; Kenai, AK; Anchorage, AK; Big Lake, AK; Fairbanks.\u2019\u2019. [2] worked with the University of Alaska Fairbanks to run GEOS-Chem, a global 3-dimensional chemical transport model, and included the modeling results in the submission, as further discussed in section IV.F. of this document.52 TABLE 2\u2014CLEAREST DAYS VISIBILITY CONDITIONS AT ALASKA CLASS I AREAS IN DECIVIEWS 53 Monitor ID Class I area Baseline 2000\u20132004 Current 2014\u20132018 DENA1 .......................................................................... [3]",
+      "cited": [
+        "2025-23738 p2",
+        "2025-19713 p9"
+      ],
+      "top_score": 0.6084,
+      "latency_ms": 1395,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u10",
+      "answerable": false,
+      "question": "Who won the Super Bowl in 2025?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "TRUMP, President of the United States of America, by virtue of the authority vested in me by the Constitution and the laws of the United States, do hereby proclaim October 14, 2025, as a National Day of Remembrance for Charlie Kirk. [1] the United States, do hereby proclaim October 13, 2025, as Columbus Day. [3]",
+      "cited": [
+        "2025-19594 p1",
+        "2025-19563 p2"
+      ],
+      "top_score": 0.5969,
+      "latency_ms": 785,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u11",
+      "answerable": false,
+      "question": "How many offshore wind turbines will be built off the coast of Maine?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "The North American Emissions Control Area (ECA) covers most coastal areas of the United States, including southeast Alaska and the Gulf of Alaska. [1] Denali National Park .............................. 6 296.4 49.4 Eielson Combined Heating and Power Plant ......... [3]",
+      "cited": [
+        "2025-19713 p23",
+        "2025-19713 p11"
+      ],
+      "top_score": 0.5808,
+      "latency_ms": 1105,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    },
+    {
+      "id": "u12",
+      "answerable": false,
+      "question": "How many moons does Jupiter have?",
+      "status": "not_found",
+      "fallback_reason": null,
+      "answer": null,
+      "cited": [],
+      "top_score": 0.5216,
+      "latency_ms": 57,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": true
+    },
+    {
+      "id": "u13",
+      "answerable": false,
+      "question": "Which hurricane caused the most damage in Florida in 2025?",
+      "status": "not_found",
+      "fallback_reason": null,
+      "answer": null,
+      "cited": [],
+      "top_score": 0.5275,
+      "latency_ms": 75,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": true
+    },
+    {
+      "id": "u14",
+      "answerable": false,
+      "question": "How many helicopters crashed because of the faulty cargo hook?",
+      "status": "quoted",
+      "fallback_reason": "not_configured",
+      "answer": "This proposed AD would also prohibit installing an affected cargo hook on any helicopter. [1] The FAA has found that the risk to the flying public justifies forgoing notice and comment prior to adoption of this rule because the affected component is part of an assembly that is critical to the flight control of a helicopter, such that if a failure occurs in the affected part, loss of control of a helicopter could occur. [2]",
+      "cited": [
+        "2025-20085 p8",
+        "2025-22848 p2"
+      ],
+      "top_score": 0.7118,
+      "latency_ms": 1051,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "declined": false
+    }
+  ]
+}

@@ -4,7 +4,8 @@
 # container and joins the docai_default network, so:
 #   * deploys only rebuild and restart the "api" service (see host-deploy.sh);
 #   * never run "down -v" or recreate "postgres" without a fresh backup.
-# Values come from /opt/docai/.env (POSTGRES_PASSWORD, JWT_SECRET, ALLOWED_ORIGINS).
+# Values come from /opt/docai/.env (POSTGRES_PASSWORD, JWT_SECRET, ALLOWED_ORIGINS, and optionally
+# GROQ_API_KEY: without it, answers quote the documents instead of being written by the model).
 name: docai
 services:
   postgres:
@@ -37,6 +38,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://intelligent-document-ai-demo.vercel.app}
       APP_ENV: production
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy
