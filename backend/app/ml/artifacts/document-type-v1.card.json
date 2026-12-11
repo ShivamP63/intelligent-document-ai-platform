@@ -1,0 +1,307 @@
+{
+  "version": "document-type-v1",
+  "task": "Federal Register document type",
+  "trained_at": "2026-12-11T03:53:29+00:00",
+  "artifact": "document-type-v1.json.gz",
+  "artifact_sha256": "c9cd3be9d813b1907f8e76fa1f3ae7a1da654b477734fbcbf066b27044d47a05",
+  "labels": {
+    "rule": "Rule",
+    "proposed_rule": "Proposed rule",
+    "notice": "Notice",
+    "presidential_document": "Presidential document"
+  },
+  "dataset": {
+    "source": "Federal Register API (federalregister.gov), US government works in the public domain",
+    "manifest": "training/data/manifest.csv",
+    "manifest_sha256": "50571836a0fa9c35621b33f9cf82ece04e38b23d434155569378d1144e50b92a",
+    "sampled": 2758,
+    "dropped": {},
+    "splits": {
+      "train": {
+        "documents": 2074,
+        "published": "2024-01-02 to 2025-06-30",
+        "per_class": {
+          "notice": 540,
+          "presidential_document": 454,
+          "proposed_rule": 540,
+          "rule": 540
+        }
+      },
+      "validation": {
+        "documents": 355,
+        "published": "2025-07-01 to 2025-09-30",
+        "per_class": {
+          "notice": 90,
+          "presidential_document": 85,
+          "proposed_rule": 90,
+          "rule": 90
+        }
+      },
+      "test": {
+        "documents": 329,
+        "published": "2025-10-01 to 2025-12-31",
+        "per_class": {
+          "notice": 90,
+          "presidential_document": 59,
+          "proposed_rule": 90,
+          "rule": 90
+        }
+      }
+    },
+    "leak_audit": "no label-revealing publishing metadata found after cleaning"
+  },
+  "settings": {
+    "alpha": 0.125,
+    "vectorizer": {
+      "lowercase": true,
+      "token_pattern": "(?u)\\b[a-zA-Z][a-zA-Z]+\\b",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 0.9,
+      "sublinear_tf": true,
+      "max_features": 50000,
+      "dtype": "float64"
+    },
+    "model": "LogisticRegression(class_weight='balanced')",
+    "C": 8.0,
+    "tuning": [
+      {
+        "C": 0.5,
+        "validation_macro_f1": 0.9251
+      },
+      {
+        "C": 2.0,
+        "validation_macro_f1": 0.939
+      },
+      {
+        "C": 8.0,
+        "validation_macro_f1": 0.9446
+      },
+      {
+        "C": 32.0,
+        "validation_macro_f1": 0.9446
+      }
+    ],
+    "max_chars": 20000,
+    "features": 50000,
+    "scikit_learn": "1.10.0"
+  },
+  "metrics": {
+    "validation": {
+      "accuracy": 0.9437,
+      "macro_f1": 0.9446,
+      "per_class": {
+        "rule": {
+          "precision": 0.931,
+          "recall": 0.9,
+          "f1-score": 0.9153,
+          "support": 90
+        },
+        "proposed_rule": {
+          "precision": 0.8854,
+          "recall": 0.9444,
+          "f1-score": 0.914,
+          "support": 90
+        },
+        "notice": {
+          "precision": 0.9655,
+          "recall": 0.9333,
+          "f1-score": 0.9492,
+          "support": 90
+        },
+        "presidential_document": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 85
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "rule",
+          "proposed_rule",
+          "notice",
+          "presidential_document"
+        ],
+        "rows_are": "true label",
+        "matrix": [
+          [
+            81,
+            8,
+            1,
+            0
+          ],
+          [
+            3,
+            85,
+            2,
+            0
+          ],
+          [
+            3,
+            3,
+            84,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            85
+          ]
+        ]
+      }
+    },
+    "test": {
+      "accuracy": 0.9514,
+      "macro_f1": 0.9525,
+      "per_class": {
+        "rule": {
+          "precision": 0.9175,
+          "recall": 0.9889,
+          "f1-score": 0.9519,
+          "support": 90
+        },
+        "proposed_rule": {
+          "precision": 0.9765,
+          "recall": 0.9222,
+          "f1-score": 0.9486,
+          "support": 90
+        },
+        "notice": {
+          "precision": 0.9762,
+          "recall": 0.9111,
+          "f1-score": 0.9425,
+          "support": 90
+        },
+        "presidential_document": {
+          "precision": 0.9365,
+          "recall": 1.0,
+          "f1-score": 0.9672,
+          "support": 59
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "rule",
+          "proposed_rule",
+          "notice",
+          "presidential_document"
+        ],
+        "rows_are": "true label",
+        "matrix": [
+          [
+            89,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            83,
+            2,
+            0
+          ],
+          [
+            3,
+            1,
+            82,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            59
+          ]
+        ]
+      }
+    },
+    "test_majority_class_baseline": {
+      "predicts": "notice",
+      "accuracy": 0.2736,
+      "macro_f1": 0.1074
+    },
+    "test_confidence": {
+      "threshold": 0.6,
+      "share_below_threshold": 0.0729,
+      "accuracy_at_or_above": 0.9836,
+      "accuracy_below": 0.5417
+    },
+    "recognition": {
+      "similarity_threshold": 0.1104,
+      "how_set": "1st percentile of validation documents' similarity to the nearest class centroid (train-only model)",
+      "test_documents_not_recognised": 0.0061,
+      "other_documents": {
+        "documents": 8,
+        "outcomes": {
+          "not recognised": 8
+        },
+        "details": [
+          {
+            "document": "blog_post",
+            "outcome": "not recognised",
+            "similarity": 0.071,
+            "confidence": 0.4718
+          },
+          {
+            "document": "cover_letter",
+            "outcome": "not recognised",
+            "similarity": 0.0659,
+            "confidence": 0.6716
+          },
+          {
+            "document": "invoice",
+            "outcome": "not recognised",
+            "similarity": 0.0941,
+            "confidence": 0.7398
+          },
+          {
+            "document": "meeting_minutes",
+            "outcome": "not recognised",
+            "similarity": 0.0889,
+            "confidence": 0.825
+          },
+          {
+            "document": "recipe",
+            "outcome": "not recognised",
+            "similarity": 0.0352,
+            "confidence": 0.5958
+          },
+          {
+            "document": "resume",
+            "outcome": "not recognised",
+            "similarity": 0.0523,
+            "confidence": 0.7082
+          },
+          {
+            "document": "school_newsletter",
+            "outcome": "not recognised",
+            "similarity": 0.0699,
+            "confidence": 0.591
+          },
+          {
+            "document": "user_manual",
+            "outcome": "not recognised",
+            "similarity": 0.065,
+            "confidence": 0.5737
+          }
+        ],
+        "note": "hand-written documents in training/data/other_documents; a sanity check, not a benchmark"
+      }
+    },
+    "test_if_metadata_not_removed": {
+      "macro_f1": 0.9624,
+      "note": "same model trained and tested without cleaning; shows how much the metadata would inflate the score"
+    },
+    "test_pdf_path": {
+      "documents": 40,
+      "accuracy": 1.0,
+      "agreement_with_text_path": 0.95,
+      "skipped": {}
+    }
+  }
+}

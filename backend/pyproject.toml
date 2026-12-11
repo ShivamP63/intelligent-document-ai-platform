@@ -10,11 +10,16 @@ dependencies = [
   "fastapi>=0.120,<1", "uvicorn[standard]>=0.30,<1",
   "python-multipart>=0.0.20", "pypdf>=5,<8",
   "sqlalchemy>=2,<3", "psycopg[binary]>=3,<4",
-  "alembic>=1.13,<2", "PyJWT>=2.9,<3", "pwdlib[argon2]>=0.2,<1", "email-validator>=2.2,<3"
+  "alembic>=1.13,<2", "PyJWT>=2.9,<3", "pwdlib[argon2]>=0.2,<1", "email-validator>=2.2,<3",
+  # Pinned: the served model was trained and verified with this version (see app/ml/artifacts).
+  "scikit-learn==1.10.0"
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "httpx>=0.27,<1", "reportlab>=4,<5"]
+
+[tool.setuptools.package-data]
+"app.ml" = ["artifacts/*.json", "artifacts/*.json.gz"]
 
 [tool.setuptools.packages.find]
 where = ["."]
