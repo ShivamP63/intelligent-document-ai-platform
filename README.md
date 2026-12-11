@@ -44,8 +44,9 @@ Cited question answering is next (see [the roadmap](docs/roadmap.md)).
   - When the free quota is used up, the model fails or no key is set, the answer quotes the closest
     sentences from the documents instead, with their pages. The app never switches to a paid model.
   - A daily limit per user (20 by default). Usage is recorded without the question or answer text.
-  - Scored on the retrieval questions plus questions the documents cannot answer: retrieval success,
-    answer correctness, citation correctness and correct refusals (see
+  - Scored on the 40 retrieval questions plus 14 the documents cannot answer: with Groq, 0.775 of answers
+    state the expected facts, 0.875 cite a page holding the answer, and all 14 unanswerable questions are
+    declined; 4 answers misread a correctly cited page, so the app asks readers to check citations (see
     [backend/evaluation/answers](backend/evaluation/answers/README.md)).
 - A browser-only demo mode (`VITE_DEMO_MODE=true`) that extracts text with pdf.js and keeps it
   in the browser, for running the UI without a backend.

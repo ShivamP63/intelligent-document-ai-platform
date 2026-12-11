@@ -26,7 +26,7 @@ Releases are tagged only when their definition of done is met.
     fallback with no paid model, a daily limit per user, and an Ask panel with clickable citations.
   - [x] Evaluation: the 40 retrieval questions with expected facts, plus 14 questions the corpus cannot
     answer; scored for the quoted fallback.
-  - [ ] Score the Groq model on the same set (needs a Groq API key).
+  - [x] Groq model scored on the same set: answer correct 0.775, citation correct 0.875, all 14 unanswerable questions declined.
   - [ ] Deploy, with the key on the host.
 - [ ] **M5: Pipeline reliability.** Background processing, retries, visible job state.
 - [ ] **M6: Advanced ML.** Model comparison and experiment tracking.
