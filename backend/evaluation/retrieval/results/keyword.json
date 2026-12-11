@@ -1,6 +1,6 @@
 {
   "method": "keyword (PostgreSQL full-text search, English stemming, ts_rank_cd, best chunk per page)",
-  "evaluated_at": "2026-12-11T05:21:14+00:00",
+  "evaluated_at": "2026-12-11T07:02:44+00:00",
   "corpus": {
     "documents": 40,
     "pages": 259,

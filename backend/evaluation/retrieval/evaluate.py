@@ -9,7 +9,8 @@ Steps: download the corpus PDFs (verified by SHA-256) into the training cache; e
 chunk them with the app's own code; check that every question's evidence phrase really is on its
 labelled page (pages of the same document that also contain it count as correct too); load the
 corpus into an empty PostgreSQL database for one evaluation user; run each method and record the
-rank of the first correct (document, page). Writes results/<method>.json.
+rank of the first correct (document, page). Writes results/<method>.json for keyword, semantic
+and hybrid search (embeddings are computed with the app's own model and job step).
 
 The database must be one you can wipe: the script refuses to run if it holds any other user.
 """
@@ -21,6 +22,7 @@ import logging
 import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -116,7 +118,15 @@ def load_database(url: str, pages: dict[str, list[str]], sizes: dict[str, int]):
             ids[document.id] = number
         db.commit()
         chunk_count = db.query(DocumentChunk).join(Document).filter(Document.owner_id == user.id).count()
-        return engine, user.id, ids, chunk_count
+
+        # Embed with the same step the background job runs.
+        from app.jobs.steps import embed
+        started = time.perf_counter()
+        for document in db.scalars(select(Document).where(Document.owner_id == user.id)).all():
+            embed(db, document)
+        db.commit()
+        embed_seconds = round(time.perf_counter() - started, 1)
+        return engine, user.id, ids, chunk_count, embed_seconds
 
 
 def score(ranks: list[int | None]) -> dict:
@@ -125,6 +135,33 @@ def score(ranks: list[int | None]) -> dict:
     result["mrr@10"] = round(sum(1 / r for r in ranks if r) / n, 4)
     result["questions"] = n
     return result
+
+
+def rank_of(hits, ids, q):
+    return next((i for i, h in enumerate(hits, start=1)
+                 if ids[h.document_id] == q["document"] and h.page_number in q["correct_pages"]), None)
+
+
+def summarise(rows, questions) -> dict:
+    return {
+        "overall": score([r["rank"] for r in rows]),
+        "by_style": {style: score([r["rank"] for r in rows if r["style"] == style])
+                     for style in sorted({q["style"] for q in questions})},
+        "no_results": sum(1 for r in rows if r["results"] == 0),
+        "questions": rows,
+    }
+
+
+def evaluate_with(search, engine, user_id, ids, questions) -> dict:
+    from sqlalchemy.orm import Session
+    rows = []
+    with Session(engine) as db:
+        for q in questions:
+            hits = search(db, user_id, q["question"], limit=10)
+            db.rollback()  # end each query's transaction (and its SET LOCAL)
+            rows.append({"id": q["id"], "style": q["style"], "rank": rank_of(hits, ids, q), "results": len(hits),
+                         "top": [f"{ids[h.document_id]} p{h.page_number}" for h in hits[:3]]})
+    return summarise(rows, questions)
 
 
 def evaluate_keyword(engine, user_id, ids, questions) -> dict:
@@ -140,17 +177,10 @@ def evaluate_keyword(engine, user_id, ids, questions) -> dict:
                     hits = keyword_search(db, user_id, q["question"], limit=10, match=match)
                 except EmptyQuery:
                     hits = []
-                rank = next((i for i, h in enumerate(hits, start=1)
-                             if ids[h.document_id] == q["document"] and h.page_number in q["correct_pages"]), None)
+                rank = rank_of(hits, ids, q)
                 rows.append({"id": q["id"], "style": q["style"], "rank": rank, "results": len(hits),
                              "top": [f"{ids[h.document_id]} p{h.page_number}" for h in hits[:3]]})
-            report[match] = {
-                "overall": score([r["rank"] for r in rows]),
-                "by_style": {style: score([r["rank"] for r in rows if r["style"] == style])
-                             for style in sorted({q["style"] for q in questions})},
-                "no_results": sum(1 for r in rows if r["results"] == 0),
-                "questions": rows,
-            }
+            report[match] = summarise(rows, questions)
     return report
 
 
@@ -169,31 +199,46 @@ def main() -> None:
     pdfs = fetch_pdfs(corpus)
     pages = {number: extract_pages(data) for number, data in pdfs.items()}
     check_questions(questions, pages)
-    engine, user_id, ids, chunk_count = load_database(args.database_url, pages, {n: len(d) for n, d in pdfs.items()})
+    engine, user_id, ids, chunk_count, embed_seconds = load_database(args.database_url, pages, {n: len(d) for n, d in pdfs.items()})
 
-    report = {
-        "method": "keyword (PostgreSQL full-text search, English stemming, ts_rank_cd, best chunk per page)",
+    from app.embeddings.files import NAME, REVISION
+    from app.search.hybrid import hybrid_search
+    from app.search.semantic import semantic_search
+
+    common = {
         "evaluated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "corpus": {"documents": len(pages), "pages": sum(map(len, pages.values())), "chunks": chunk_count,
                    "corpus_sha256": hashlib.sha256((HERE / "corpus.csv").read_bytes()).hexdigest()},
         "question_set": {"questions": len(questions),
                          "sha256": hashlib.sha256((HERE / "questions.jsonl").read_bytes()).hexdigest()},
         "correct_if": "the result's document and page hold the question's evidence phrase",
-        "modes": evaluate_keyword(engine, user_id, ids, questions),
+    }
+    embedding = {"model": NAME, "revision": REVISION, "seconds_to_embed_corpus": embed_seconds}
+    reports = {
+        "keyword": {"method": "keyword (PostgreSQL full-text search, English stemming, ts_rank_cd, best chunk per page)",
+                    **common, "modes": evaluate_keyword(engine, user_id, ids, questions)},
+        "semantic": {"method": "semantic (cosine distance between query and chunk embeddings, pgvector, best chunk per page)",
+                     **common, "embedding": embedding,
+                     "modes": {"semantic": evaluate_with(semantic_search, engine, user_id, ids, questions)}},
+        "hybrid": {"method": "hybrid (keyword any-word and semantic, reciprocal rank fusion with k = 60)",
+                   **common, "embedding": embedding,
+                   "modes": {"hybrid": evaluate_with(hybrid_search, engine, user_id, ids, questions)}},
     }
     engine.dispose()
-    out = HERE / "results" / "keyword.json"
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    out_dir = HERE / "results"
+    out_dir.mkdir(exist_ok=True)
+    for name, report in reports.items():
+        (out_dir / f"{name}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
-    print(f"{report['corpus']['documents']} documents, {report['corpus']['pages']} pages, "
-          f"{report['corpus']['chunks']} chunks; {len(questions)} questions")
-    for match, result in report["modes"].items():
-        line = "  ".join(f"{k} {v:.3f}" for k, v in result["overall"].items() if k != "questions")
-        print(f"keyword/{match:<3}  {line}  no results {result['no_results']}")
-        for style, s in result["by_style"].items():
-            print(f"   {style:<10} hit@1 {s['hit@1']:.3f}  hit@5 {s['hit@5']:.3f}  mrr@10 {s['mrr@10']:.3f}  ({s['questions']})")
-    print(f"wrote {out.relative_to(BACKEND)}")
+    print(f"{len(pages)} documents, {common['corpus']['pages']} pages, {chunk_count} chunks; {len(questions)} questions; "
+          f"embedded in {embed_seconds}s")
+    for name, report in reports.items():
+        for mode, result in report["modes"].items():
+            line = "  ".join(f"{k} {v:.3f}" for k, v in result["overall"].items() if k != "questions")
+            print(f"{name}/{mode:<8}  {line}  no results {result['no_results']}")
+            for style, sc in result["by_style"].items():
+                print(f"   {style:<10} hit@1 {sc['hit@1']:.3f}  hit@5 {sc['hit@5']:.3f}  mrr@10 {sc['mrr@10']:.3f}  ({sc['questions']})")
+    print(f"wrote {', '.join(f'results/{n}.json' for n in reports)}")
 
 
 if __name__ == "__main__":
