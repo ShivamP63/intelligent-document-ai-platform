@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           params=$(jq -nc --arg sha "$SHA" '{
             commands: [
-              "set -euo pipefail",
+              "set -eu",
               "cd /opt/docai",
               "git fetch --quiet origin",
               ("git checkout --quiet --detach " + $sha),
