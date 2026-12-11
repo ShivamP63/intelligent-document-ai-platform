@@ -33,10 +33,10 @@ Browser ──HTTPS──▶ Vercel (React build, /api/* rewrite)
 - **The job queue is a PostgreSQL table** (`processing_jobs`), so there is no extra service and jobs
   survive restarts. A worker thread in the API process claims the oldest due job with
   `SELECT ... FOR UPDATE SKIP LOCKED` (several workers never take the same job), then runs its steps
-  (split into passages, classify; embeddings next) in one transaction together with marking it
+  (split into passages, classify, embed) in one transaction together with marking it
   succeeded, so a failure leaves no partial results. Failures are retried after 15 s and 30 s, then the
   job is marked failed; users see the state and can try again, and the error is kept for operators
-  only. A job left running by a stopped process is requeued after 10 minutes. Uploads wake the
+  only. A job left running by a stopped process is requeued after 30 minutes. Uploads wake the
   worker so jobs start at once. The worker can later move to its own container unchanged.
 - **Authorization** is enforced in every query (`Document.owner_id == current user`); another
   user's document returns 404, not 403, so its existence is not revealed.
@@ -56,16 +56,25 @@ Browser ──HTTPS──▶ Vercel (React build, /api/* rewrite)
   with `ts_rank_cd` and keeps the best chunk per page. Excerpts come from `ts_headline` with control
   characters as markers and are returned as plain-text segments, so the UI never renders HTML from
   document text. PostgreSQL-only behaviour is tested against real PostgreSQL, not SQLite.
+- **Semantic search** embeds each chunk with BGE-small-en-v1.5 (384 dimensions, MIT licence) run by
+  ONNX Runtime inside the API process: no PyTorch, no GPU, no external service, so document text never
+  leaves the server. The model files are pinned by revision and SHA-256 and baked into the image at
+  build time. `app/embeddings/provider.py` defines the interface; another model or a paid API is a new
+  provider plus re-embedding. Vectors live in `chunk_embeddings` keyed by (chunk, model) with no fixed
+  dimension, and each model gets its own partial HNSW index (cosine), so two models can coexist during a
+  switch. The model adds about 170 MB to the API process (measured; ONNX Runtime's memory arena is off,
+  since it otherwise held about 1 GB after a long batch) and embeds a chunk in about 0.16 s on one CPU
+  thread. Queries take about 10 ms to embed.
+- **Hybrid search** merges keyword (any word) and semantic results by reciprocal rank fusion. It is in
+  the API but not the UI, because it scored below semantic search alone (backend/evaluation).
 - **The model is data, not code**: weights are JSON, checked against the SHA-256 in the model
   card before loading. Training (`backend/training/`) runs offline; the server never trains.
 
 ## Planned growth (see roadmap)
 
-1. **Semantic search:** page-linked chunks with embeddings in PostgreSQL via `pgvector`,
-   on the same database server (no extra infrastructure).
-2. **Question answering:** retrieval over a user's own chunks, an LLM API for generation,
+1. **Question answering:** retrieval over a user's own chunks, an LLM API for generation,
    and answers that cite document pages.
-3. **Reliability:** background processing with visible job state and retries.
+2. **Reliability:** background processing with visible job state and retries (done early, in M3).
 
 The host has 2 GB of RAM shared with another API, so models must stay small (scikit-learn,
 ONNX-sized embedding models or a pay-per-use embedding API), not PyTorch-scale.

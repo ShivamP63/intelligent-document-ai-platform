@@ -14,7 +14,7 @@ register or sign-in. Errors use FastAPI's `{"detail": ...}` body.
 | GET | `/documents/{id}` | Metadata for one of the user's documents |
 | GET | `/documents/{id}/pages` | Extracted text by page |
 | POST | `/documents/{id}/classify` | Classify again with the current model → `{label, label_name, confidence, low_confidence, recognised, scores, model_version, created_at}`; 422 if the document has too little text |
-| GET | `/documents/search?q=&match=all\|any&limit=&document_id=` | Keyword search over the user's documents, one result per page: `{query, mode, match, results: [{chunk_id, document_id, filename, page_number, score, excerpt: [{text, match}]}]}`. `all` (default) uses web-search syntax (`"phrase"`, `OR`, `-word`) and needs every word; `any` needs one and ranks by how well they match. 422 if the query has only common words |
+| GET | `/documents/search?q=&mode=keyword\|semantic\|hybrid&match=all\|any&limit=&document_id=` | Search over the user's documents, one result per page. `mode=keyword` (default) is full-text search; `semantic` ranks by embedding similarity (score is cosine similarity); `hybrid` merges both by reciprocal rank fusion. 503 if the embedding model is unavailable. Response: `{query, mode, match, results: [{chunk_id, document_id, filename, page_number, score, excerpt: [{text, match}]}]}`. In keyword mode, `all` (default) uses web-search syntax (`"phrase"`, `OR`, `-word`) and needs every word; `any` needs one and ranks by how well they match. 422 if the query has only common words |
 | GET | `/models/document-type` | The served model's card: data, settings and test metrics |
 | POST | `/documents/{id}/process` | Queue the document's background processing again (after a failure, or to use newer models) → `{status, attempts, max_attempts, created_at, finished_at}` (202); 409 while a job is queued or running |
 | DELETE | `/documents/{id}` | Deletes the document, its pages and the stored file (204) |
@@ -28,4 +28,4 @@ latest background job: `status` is `queued`, `running`, `succeeded` or `failed`,
 `max_attempts`. An upload returns with the pages already extracted and `processing.status` `queued`;
 search passages and the classification appear when the job succeeds. Error details are not returned.
 
-Planned: keyword and semantic search, and `POST /questions` for cited answers.
+Planned: `POST /questions` for cited answers.

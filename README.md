@@ -2,8 +2,8 @@
 
 A Python full-stack application for uploading text-based PDFs, extracting their text page by
 page, reading it back from a private, per-user document library, and classifying each document
-with a trained and evaluated model. Semantic search and cited question answering are next
-(see [the roadmap](docs/roadmap.md)).
+with a trained and evaluated model, and searching inside documents by meaning or by exact words.
+Cited question answering is next (see [the roadmap](docs/roadmap.md)).
 
 [Live application](https://intelligent-document-ai-demo.vercel.app/) · [Architecture](docs/architecture.md) · [API](docs/api-design.md) · [Operations](deploy/README.md)
 
@@ -23,10 +23,17 @@ with a trained and evaluated model. Semantic search and cited question answering
 - Background processing: an upload returns as soon as the text is extracted, and a job queue in
   PostgreSQL then indexes the document for search and classifies it, with retries, a visible status
   and "Try again" after a failure.
-- Keyword search inside your documents (PostgreSQL full-text search): one result per page with
-  a highlighted excerpt, opening the document at that page. It asks for every word first and,
-  if no page has them all, shows the pages with the most of them and says so. Scored on a fixed
-  set of questions with known answer pages (see [backend/evaluation](backend/evaluation/README.md)).
+- Search inside your documents, one result per page with an excerpt, opening the document at that
+  page:
+  - **By meaning** (the default): embeddings from BGE-small-en-v1.5 run locally with ONNX Runtime
+    (no external service), stored and searched with pgvector. Finds the right page in the top 5 for
+    0.925 of the evaluation questions, against 0.700 for keyword search.
+  - **By exact words**: PostgreSQL full-text search. It asks for every word first and, if no page
+    has them all, shows the pages with the most of them and says so.
+  - A hybrid of the two (reciprocal rank fusion) is available in the API; on this evaluation it
+    scored below meaning alone, so the app does not use it.
+  - All three are scored on a fixed set of questions with known answer pages (see
+    [backend/evaluation](backend/evaluation/README.md)).
 - A browser-only demo mode (`VITE_DEMO_MODE=true`) that extracts text with pdf.js and keeps it
   in the browser, for running the UI without a backend.
 
@@ -81,10 +88,10 @@ a single shared EC2 host. Details, costs and runbooks are in [deploy/README.md](
 | Layer | Technologies |
 |---|---|
 | Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2, Alembic, pypdf, PyJWT, pwdlib (Argon2) |
-| Machine learning | scikit-learn (TF-IDF, logistic regression), NumPy |
+| Machine learning | scikit-learn (TF-IDF, logistic regression), ONNX Runtime, Hugging Face tokenizers, NumPy |
 | Frontend | React 19, TypeScript, Vite |
 | Data | PostgreSQL 16 |
-| Search | PostgreSQL full-text search over page-linked chunks (semantic search is next) |
+| Search | pgvector (HNSW) with local BGE-small-en-v1.5 embeddings via ONNX Runtime; PostgreSQL full-text search; both over page-linked chunks |
 | Tests | pytest (API, auth, validation, isolation, classifier; search and data migrations on real PostgreSQL), Alembic up/down, Playwright end-to-end, retrieval evaluation |
 | Delivery | Docker Compose, GitHub Actions, AWS EC2 + Systems Manager, GitHub OIDC, Caddy, Vercel |
 
