@@ -1,0 +1,7 @@
+# Rollback only: runs the shared PostgreSQL container on the original image, without pgvector,
+# on the same data volume. Used by deploy/postgres-image.sh rollback:
+#   docker compose -p docai -f deploy/compose.prod.yml -f deploy/compose.postgres-original.yml ...
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663
+    build: !reset null

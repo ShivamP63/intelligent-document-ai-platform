@@ -64,6 +64,60 @@ jobs:
           TEST_POSTGRES_URL: ${{ env.DATABASE_URL }}
         run: pytest -q -rs
 
+  postgres-image:
+    # Rehearses deploy/postgres-image.sh on a runner: the shared database moves from the original
+    # image to the one with pgvector on the same volume, and back, without breaking text indexes.
+    runs-on: ubuntu-latest
+    env:
+      DOCAI_DIR: ${{ github.workspace }}
+      ENV_FILE: ${{ github.workspace }}/ci.env
+      SKIP_APP_CHECKS: '1'
+      STRICT_COUNTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the original image
+        run: |
+          printf 'POSTGRES_PASSWORD=ci-only-password\nJWT_SECRET=ci-only-secret-with-at-least-32-characters\n' > ci.env
+          bash deploy/postgres-image.sh rollback
+      - name: Add data with text indexes in two databases, as on the shared host
+        run: |
+          docker exec docai-postgres-1 psql -U docai_dev -d docai_local -c "create database workflow_local"
+          for db in docai_local workflow_local; do
+            docker exec -i docai-postgres-1 psql -X -q -v ON_ERROR_STOP=1 -U docai_dev -d "$db" <<'SQL'
+          create table people (id serial primary key, name text not null unique, email text);
+          create index people_lower_name on people (lower(name));
+          insert into people (name) select unnest(array['apple', 'Apple', 'Zoë', 'zebra', 'Éclair', 'eclair', '_under',
+            '10', '9', 'straße', 'STRASSE', 'ångström', 'Ω', '日本', 'émoji 😀', 'a b', 'a-b', 'ab']);
+          insert into people (name) select md5(i::text) || chr(192 + i % 60) || ' ' || i from generate_series(1, 5000) i;
+          SQL
+          done
+      - run: bash deploy/postgres-image.sh check before
+      - run: bash deploy/postgres-image.sh build
+      - run: bash deploy/postgres-image.sh switch
+      - run: bash deploy/postgres-image.sh check after
+      - name: pgvector works (extension, HNSW index, nearest-neighbour query), then is removed again
+        run: |
+          docker exec -i docai-postgres-1 psql -X -At -v ON_ERROR_STOP=1 -U docai_dev -d docai_local <<'SQL' | tee vector.txt
+          create extension vector;
+          create table items (id int primary key, embedding vector(3));
+          insert into items values (1, '[1,0,0]'), (2, '[0,1,0]'), (3, '[0.9,0.1,0]');
+          create index on items using hnsw (embedding vector_cosine_ops);
+          set enable_seqscan = off;
+          select id from items order by embedding <=> '[1,0.05,0]' limit 2;
+          drop table items;
+          drop extension vector;
+          SQL
+          test "$(grep -E '^[0-9]+$' vector.txt | tr '\n' ' ')" = "1 3 "
+      - name: A dump of the new server restores and matches
+        run: |
+          docker exec docai-postgres-1 sh -c 'pg_dumpall --clean --if-exists -U "$POSTGRES_USER"' | gzip > dump.sql.gz
+          bash deploy/postgres-image.sh verify-dump dump.sql.gz
+      - run: bash deploy/postgres-image.sh rollback
+      - run: bash deploy/postgres-image.sh check rolled-back
+      - name: Show logs if a step failed
+        if: failure()
+        run: docker logs docai-postgres-1 | tail -60
+
   frontend-build:
     runs-on: ubuntu-latest
     steps:

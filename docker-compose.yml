@@ -4,7 +4,9 @@
 name: docai-local
 services:
   postgres:
-    image: postgres:16-alpine
+    # The same image as production: postgres:16-alpine (pinned) plus pgvector.
+    build: ./deploy/postgres
+    image: docai-postgres:16-pgvector0.8.7
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-docai_local}
       POSTGRES_USER: ${POSTGRES_USER:-docai_dev}
