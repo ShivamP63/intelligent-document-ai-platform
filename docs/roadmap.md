@@ -11,6 +11,11 @@ Releases are tagged only when their definition of done is met.
   detection for unfamiliar documents, classification API and UI.
 - [ ] **M3: Semantic search.** Page-linked chunks, embeddings, pgvector similarity search with
   source excerpts.
+  - [x] Page-linked chunks (never crossing a page), keyword search with highlighted excerpts,
+    and a retrieval evaluation set with known answer pages, scored for keyword search.
+  - [ ] Background processing for uploads (brought forward from M5, so embedding never slows uploads).
+  - [ ] pgvector on the existing PostgreSQL container (needs approval: shared with the Java project).
+  - [ ] Local embeddings (BGE-small, ONNX Runtime), semantic and hybrid search, scored on the same set.
 - [ ] **M4: Question answering with citations.** Retrieval-augmented answers that cite pages,
   with a small evaluation set for retrieval success and citation correctness.
 - [ ] **M5: Pipeline reliability.** Background processing, retries, visible job state.

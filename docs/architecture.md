@@ -13,12 +13,14 @@ Browser ──HTTPS──▶ Vercel (React build, /api/* rewrite)
                ├─ app/api/auth.py        register, sign-in, JWT verification, sign-in throttle
                ├─ app/api/documents.py   upload, list, metadata, pages (owner-scoped)
                ├─ app/processing/pdf.py  pypdf extraction and limits
+               ├─ app/processing/chunking.py  page-linked passages for search and citations
+               ├─ app/search/keyword.py  PostgreSQL full-text search with excerpts
                ├─ app/ml/                text cleaning, classifier, model files and card
                ├─ app/api/models.py      model card for the UI
                └─ app/api/health.py      version + database check
                      │
                      ▼
-              PostgreSQL 16: users, documents, document_pages,
+              PostgreSQL 16: users, documents, document_pages, document_chunks,
                            model_versions, classification_results
               Docker volume: original PDFs (/storage/uploads)
 ```
@@ -35,6 +37,14 @@ Browser ──HTTPS──▶ Vercel (React build, /api/* rewrite)
   result; `POST /documents/{id}/classify` can run it again. Each result records the model version,
   confidence, per-class scores and the similarity used for the "not recognised" check, and
   earlier results are kept.
+- **Chunks are the unit of retrieval**: each page is split into passages of about 180 words with a
+  30-word overlap that never cross a page, ending at a sentence where possible, stored with their
+  character offsets and the chunker version. Keyword search, semantic search, hybrid search and cited
+  answers all work on the same chunks, so every result and citation names exactly one page.
+- **Keyword search** uses a generated `tsvector` column with a GIN index (English stemming), ranks
+  with `ts_rank_cd` and keeps the best chunk per page. Excerpts come from `ts_headline` with control
+  characters as markers and are returned as plain-text segments, so the UI never renders HTML from
+  document text. PostgreSQL-only behaviour is tested against real PostgreSQL, not SQLite.
 - **The model is data, not code**: weights are JSON, checked against the SHA-256 in the model
   card before loading. Training (`backend/training/`) runs offline; the server never trains.
 
