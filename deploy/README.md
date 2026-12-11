@@ -59,6 +59,33 @@ aws s3 cp s3://<bucket>/postgres/<file>.sql.gz - | gunzip | docker exec -i docai
 The dump contains both databases (`docai_local` and `workflow_local`) and drops existing
 objects before recreating them, so stop both APIs first.
 
+## Database image (pgvector)
+
+`docai-postgres-1` runs `deploy/postgres/Dockerfile`: the exact `postgres:16-alpine` image the host
+has always run (pinned by digest: PostgreSQL 16.16, Alpine 3.24) plus pgvector 0.8.7 built from a
+pinned commit. Same PostgreSQL binary, same C library, same text sort order, so the existing data
+directory, which also holds the Java database, is used unchanged. Public pgvector images are
+Debian-based and sort text differently, which could silently corrupt text indexes here.
+
+A normal deploy never touches this container. Moving it is done by hand, through SSM, one stage
+at a time with `deploy/postgres-image.sh` (CI rehearses the same sequence in the `postgres-image` job):
+
+| Stage | What it does | Effect on the apps |
+|---|---|---|
+| `check before` | `amcheck` on every B-tree index (detects a changed sort order) and row counts of every table | none (adds and removes the `amcheck` extension) |
+| `backup` | fresh `pg_dumpall` to S3, restored into a throwaway container with no network, row counts compared | none |
+| `build` | builds `docai-postgres:16-pgvector0.8.7` on the host | none (CPU for a minute or two) |
+| `switch` | recreates the container on the new image, same volume; waits for PostgreSQL and both APIs | a few seconds of downtime for both apps |
+| `check after` | as `check before`, then compares row counts | none |
+| `rollback` | recreates the container on the original image (`compose.postgres-original.yml`) | a few seconds of downtime |
+
+```bash
+cd /opt/docai && bash deploy/postgres-image.sh <stage>
+```
+
+Rollback is only possible while no database uses the `vector` extension; once semantic search
+creates it, roll back by restoring the backup taken before the switch instead.
+
 ## Background jobs
 
 The API runs a job worker thread that indexes and classifies uploads. To see failed or stuck jobs
