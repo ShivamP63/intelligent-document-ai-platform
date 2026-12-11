@@ -27,6 +27,7 @@ class Settings:
     allowed_origins: tuple[str, ...]
     upload_dir: Path
     version: str
+    run_worker: bool
 
     @property
     def is_production(self) -> bool:
@@ -46,6 +47,8 @@ def load_settings() -> Settings:
         allowed_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
         upload_dir=Path(os.getenv("UPLOAD_DIR", str(DEFAULT_UPLOAD_DIR))),
         version=os.getenv("APP_VERSION", "dev"),
+        # The background job worker runs in the API process; tests run jobs explicitly instead.
+        run_worker=os.getenv("RUN_WORKER", "false" if os.getenv("APP_ENV") == "test" else "true").lower() == "true",
     )
 
 
