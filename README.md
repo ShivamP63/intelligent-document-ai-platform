@@ -1,165 +1,108 @@
 # Intelligent Document AI Platform
 
-A Python-first full-stack application for uploading, extracting, storing, and reviewing text-based PDF documents through a React interface and FastAPI backend.
+A Python full-stack application for uploading text-based PDFs, extracting their text page by
+page, and reading it back from a private, per-user document library. It is the foundation for
+the planned document classification, semantic search and cited question answering
+(see [the roadmap](docs/roadmap.md)).
 
-[Live application](https://intelligent-document-ai-demo.vercel.app/) · [GitHub repository](https://github.com/ShivamP63/intelligent-document-ai-platform)
+[Live application](https://intelligent-document-ai-demo.vercel.app/) · [Architecture](docs/architecture.md) · [API](docs/api-design.md) · [Operations](deploy/README.md)
 
-## Current live deployment
+## What works today
 
-The application is deployed as a split frontend and backend system.
+- Account registration and sign-in with JWT bearer tokens; passwords hashed with Argon2.
+- Sign-in brute-force protection: five failed attempts lock an account for 15 minutes.
+- Upload of text PDFs up to 10 MB and 50 pages, with validation of extension, content type,
+  PDF signature, encryption, page count and extracted-text size.
+- Page-by-page text extraction with `pypdf`, stored in PostgreSQL.
+- A document library and page reader; every query is scoped to the signed-in user.
+- A browser-only demo mode (`VITE_DEMO_MODE=true`) that extracts text with pdf.js and keeps it
+  in the browser, for running the UI without a backend.
 
-- **Frontend:** React and TypeScript hosted on Vercel
-- **Backend:** FastAPI running on an AWS-hosted Docker service
-- **Database:** PostgreSQL used by the FastAPI service
-- **Authentication:** Account registration and login with JWT bearer tokens
-- **Document workflow:** Authenticated PDF upload, text extraction, metadata persistence, and page-by-page reading
-
-The frontend uses same-origin requests such as `/api/auth/login` and `/api/documents`. Vercel rewrites those requests to the AWS API. The live health endpoint is available at [`/api/health`](https://intelligent-document-ai-demo.vercel.app/api/health).
-
-The AWS backend deployment workflow builds the backend image, pushes it to a private Amazon ECR repository, and restarts the service on the shared EC2 host through AWS Systems Manager. GitHub Actions authenticates to AWS with OIDC rather than long-lived access keys.
-
-## User workflow
-
-1. Register an account or sign in.
-2. Select a text-based PDF up to 10 MB and 50 pages.
-3. Upload the document through the authenticated FastAPI endpoint.
-4. Extract text from each page with `pypdf`.
-5. Store document metadata and extracted pages in PostgreSQL.
-6. Open the document library and read extracted content page by page.
-
-Documents are scoped to the authenticated user. A user can only list, open, or read pages for documents they own.
+Scanned or image-only PDFs are rejected; OCR is not implemented.
 
 ## Architecture
 
-~~~mermaid
+```mermaid
 flowchart LR
-    UI[React and TypeScript on Vercel] --> RW[Vercel API rewrite]
-    RW --> API[FastAPI on AWS]
+    UI[React + TypeScript on Vercel] -->|HTTPS, /api rewrite| CADDY[Caddy TLS on EC2]
+    CADDY --> API[FastAPI]
     API --> PDF[pypdf extraction]
     API --> DB[(PostgreSQL)]
-    CI[GitHub Actions] --> ECR[Private Amazon ECR]
-    ECR --> API
-~~~
+    CI[GitHub Actions] -->|OIDC + SSM| API
+```
 
-## Technology stack
+The React app calls same-origin `/api/...` URLs; Vercel forwards them over HTTPS to the API on
+a single shared EC2 host. Details, costs and runbooks are in [deploy/README.md](deploy/README.md).
 
 | Layer | Technologies |
 |---|---|
-| Backend | Python, FastAPI, Pydantic, Uvicorn |
-| Authentication | JWT, pwdlib password hashing |
-| Data access | SQLAlchemy, Alembic |
-| Database | PostgreSQL |
-| Document processing | pypdf |
-| Frontend | React, TypeScript, HTML, CSS |
-| Testing | pytest, Playwright |
-| Local delivery | Docker Compose |
-| Cloud delivery | AWS EC2, Amazon ECR, AWS Systems Manager, GitHub Actions OIDC |
-| Frontend hosting | Vercel |
+| Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2, Alembic, pypdf, PyJWT, pwdlib (Argon2) |
+| Frontend | React 19, TypeScript, Vite |
+| Data | PostgreSQL 16 |
+| Tests | pytest (API, auth, validation, isolation), Alembic up/down on PostgreSQL, Playwright end-to-end |
+| Delivery | Docker Compose, GitHub Actions, AWS EC2 + Systems Manager, GitHub OIDC, Caddy, Vercel |
 
-## Run the full-stack application locally
+## Run it locally
 
-Create local environment values before starting the services.
+Requires Docker.
 
-~~~bash
-cp .env.example .env
-~~~
+```bash
+docker compose up -d --build --wait
+```
 
-Set at least `POSTGRES_PASSWORD` and `JWT_SECRET` in `.env`. Use a development-only JWT secret with at least 32 random characters.
+- App: http://localhost:5174
+- API docs: http://localhost:8000/docs
+- Health: http://localhost:8000/api/health
 
-Start the application from the repository root.
+All ports are bound to `127.0.0.1`. Optional settings (database password, JWT secret) go in a
+`.env` file; see `.env.example`. Stop with `docker compose down` (add `-v` to delete the data).
 
-~~~bash
-docker compose up -d --build
-~~~
+### Backend only
 
-Open these URLs:
-
-- React application: http://localhost:5174
-- FastAPI documentation: http://localhost:8000/docs
-- FastAPI health endpoint: http://localhost:8000/api/health
-
-Upload a non-sensitive text PDF, review the extracted content, and refresh the application to verify PostgreSQL-backed persistence.
-
-Stop the services with:
-
-~~~bash
-docker compose down
-~~~
-
-The named database and upload volumes remain available unless they are explicitly removed.
-
-## Backend development
-
-From the backend directory:
-
-~~~bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-alembic upgrade head
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -e '.[dev]'
 pytest
+export JWT_SECRET=$(python -c "import secrets; print(secrets.token_urlsafe(48))")
+alembic upgrade head        # needs PostgreSQL on localhost:5434 or DATABASE_URL
 uvicorn app.main:app --reload --port 8000
-~~~
+```
 
-The API documentation is available at http://localhost:8000/docs.
+The API refuses to start without a `JWT_SECRET` of at least 32 characters.
 
-## Frontend development
+### Frontend only
 
-From the frontend directory:
+```bash
+cd frontend
+npm ci
+npm run dev                  # http://localhost:5174; set VITE_API_BASE_URL or VITE_DEMO_MODE=true
+```
 
-~~~bash
-npm install
-npm run dev
-~~~
+## Continuous integration and deployment
 
-The local development interface is available at http://localhost:5174.
+Every push and pull request runs [`checks.yml`](.github/workflows/checks.yml):
 
-## Continuous integration
+- API tests on SQLite with generated PDFs: upload, validation, sign-in, throttling, per-user isolation, configuration
+- Alembic migrations applied, rolled back and re-applied on PostgreSQL
+- Frontend type check and production build
+- The full Docker stack driven by Playwright: sign up, upload, read, sign out, sign in, reload
+- The browser-only demo mode, verifying it never calls the API
 
-The GitHub Actions workflow validates the application with generated, non-sensitive PDF content. It checks:
+When the checks pass on `main`, [`deploy-backend.yml`](.github/workflows/deploy-backend.yml)
+deploys the API to EC2 using a short-lived OIDC role (no stored AWS keys). Vercel deploys the
+frontend from `main`.
 
-- API validation and authentication behavior
-- PDF upload and text extraction
-- Document metadata and page persistence
-- Browser interaction through the React interface
-- End-to-end database behavior
-- Frontend production build
+## Repository layout
 
-## AWS deployment
+```text
+backend/    FastAPI app (app/), Alembic migrations, pytest suite
+frontend/   React + TypeScript app, Playwright tests, Vercel and nginx config
+deploy/     Production compose file, host deploy/backup/setup scripts, operations guide
+docs/       Architecture, API design, roadmap and progress log
+ml/         Reserved for classifier training and evaluation (milestone 2)
+```
 
-The deployment workflow is [`.github/workflows/deploy-aws.yml`](.github/workflows/deploy-aws.yml).
+## License
 
-It expects the shared AWS foundation to be provisioned and requires:
-
-- Repository variable `AWS_ACCOUNT_ID`
-- Repository secret `AWS_DEPLOY_ROLE_ARN`
-- An AWS ECR repository for the document API
-- An EC2 host registered for AWS Systems Manager
-- The host deployment script used by the workflow
-
-The backend reads its runtime configuration from environment variables. Keep database credentials and `JWT_SECRET` outside the repository.
-
-## Repository structure
-
-~~~text
-intelligent-document-ai-platform/
-├── backend/                    # FastAPI application, models, migrations, and tests
-├── frontend/                   # React and TypeScript interface
-├── deploy/                     # AWS deployment notes
-├── infra/terraform/            # Infrastructure location reserved for cloud definitions
-├── docs/                       # Architecture and API design notes
-├── docker-compose.yml          # Local full-stack environment
-└── .github/workflows/          # CI and AWS deployment workflows
-~~~
-
-## Engineering notes
-
-- The supported document workflow currently handles PDFs with selectable text.
-- Scanned or image-only PDFs are outside the current extraction workflow.
-- Use non-sensitive sample PDFs during demonstrations.
-- Uploaded documents and extracted pages are protected by authenticated, per-user access checks.
-- Environment-specific values belong in local or cloud configuration and must not be committed.
-
-## Status
-
-The project has a live Vercel frontend connected to an AWS-hosted FastAPI backend. The deployed workflow supports account authentication, user-scoped document libraries, PDF upload, text extraction, PostgreSQL persistence, and page-by-page reading. Further work can extend the platform with background processing, OCR, semantic search, classification, and retrieval-augmented question answering.
+Not yet licensed; all rights reserved by the author.

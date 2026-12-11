@@ -1,0 +1,45 @@
+# Production stack on the shared EC2 host, run as Compose project "docai".
+#
+# The Java workflow API on the same host stores its database in this PostgreSQL
+# container and joins the docai_default network, so:
+#   * deploys only rebuild and restart the "api" service (see host-deploy.sh);
+#   * never run "down -v" or recreate "postgres" without a fresh backup.
+# Values come from /opt/docai/.env (POSTGRES_PASSWORD, JWT_SECRET, ALLOWED_ORIGINS).
+name: docai
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-docai_local}
+      POSTGRES_USER: ${POSTGRES_USER:-docai_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    volumes:
+      - docai_pg_data:/var/lib/postgresql/data
+  api:
+    build:
+      context: ../backend
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+    image: docai-api:${GIT_SHA:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-docai_dev}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-docai_local}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://intelligent-document-ai-demo.vercel.app}
+      APP_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Only Caddy on the same host can reach the API; it serves HTTPS on port 8443.
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - docai_uploads:/storage/uploads
+volumes:
+  docai_pg_data:
+  docai_uploads:

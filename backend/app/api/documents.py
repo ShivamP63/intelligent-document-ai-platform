@@ -4,19 +4,19 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
-from app.db import get_db
-from app.models import Document, DocumentPage
-from app.schemas import DocumentOut, DocumentPageOut
-from app.processing.pdf import extract_pages
 from app.api.auth import current_user
-from app.models import User
+from app.config import get_settings
+from app.db import get_db
+from app.models import Document, DocumentPage, User
+from app.processing.pdf import extract_pages
+from app.schemas import DocumentOut, DocumentPageOut
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 MAX_FILE_BYTES = 10 * 1024 * 1024
-UPLOADS_DIR = Path(__file__).resolve().parents[3] / "storage" / "uploads"
+
 
 def get_storage_dir() -> Path:
-    return UPLOADS_DIR
+    return get_settings().upload_dir
 
 @router.post("", response_model=DocumentOut, status_code=201)
 def upload_document(

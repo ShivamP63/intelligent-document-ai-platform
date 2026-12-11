@@ -1,12 +1,9 @@
 from __future__ import annotations
-from datetime import datetime, timezone
+from datetime import datetime
 from uuid import UUID, uuid4
 from sqlalchemy import DateTime, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.db import Base
-
-def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+from app.db import Base, utcnow
 
 class User(Base):
     __tablename__ = "users"
