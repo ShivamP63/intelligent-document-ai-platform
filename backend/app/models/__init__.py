@@ -1,3 +1,4 @@
+from app.models.classification import ClassificationResult, ModelVersion
 from app.models.document import Document, DocumentPage
 from app.models.user import User
-__all__ = ["Document", "DocumentPage", "User"]
+__all__ = ["ClassificationResult", "Document", "DocumentPage", "ModelVersion", "User"]

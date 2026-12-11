@@ -22,6 +22,15 @@ class Document(Base):
         back_populates="document", cascade="all, delete-orphan", order_by="DocumentPage.page_number"
     )
     owner = relationship("User", back_populates="documents")
+    classifications: Mapped[list["ClassificationResult"]] = relationship(  # noqa: F821
+        back_populates="document", cascade="all, delete-orphan", passive_deletes=True,
+        order_by="ClassificationResult.created_at.desc()", lazy="selectin",
+    )
+
+    @property
+    def classification(self):
+        """The most recent classification, if the document has been classified."""
+        return self.classifications[0] if self.classifications else None
 
 class DocumentPage(Base):
     __tablename__ = "document_pages"

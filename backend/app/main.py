@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.auth import router as auth_router
 from app.api.documents import router as documents_router
 from app.api.health import router as health_router
+from app.api.models import router as models_router
 from app.config import Settings, get_settings
 
 
@@ -23,7 +24,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
-    for router in (health_router, auth_router, documents_router):
+    for router in (health_router, auth_router, documents_router, models_router):
         app.include_router(router, prefix="/api")
     return app
 
