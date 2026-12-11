@@ -5,7 +5,7 @@ from reportlab.pdfgen import canvas
 from app.ml import classifier
 from app.ml.classifier import LABEL_NAMES, NotEnoughText, classify, model_card
 from app.ml.preprocess import LEAK_MARKERS, clean_text
-from tests.test_documents import upload
+from test_documents import upload
 
 PROPOSED_RULE = [
     "ENVIRONMENTAL PROTECTION AGENCY 40 CFR Part 52",
