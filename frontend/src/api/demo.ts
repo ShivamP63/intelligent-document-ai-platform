@@ -92,3 +92,9 @@ export async function uploadDemoDocument(file: File): Promise<DemoDocument> {
     await pdf.destroy();
   }
 }
+export async function deleteDemoDocument(id: string): Promise<void> {
+  const state = read();
+  state.documents = state.documents.filter(doc => doc.id !== id);
+  delete state.pages[id];
+  write(state);
+}

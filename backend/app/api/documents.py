@@ -1,9 +1,10 @@
+import logging
 from pathlib import Path
 from uuid import UUID, uuid4
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 from app.api.auth import current_user
 from app.config import get_settings
 from app.db import get_db
@@ -12,13 +13,24 @@ from app.processing.pdf import extract_pages
 from app.schemas import DocumentOut, DocumentPageOut
 
 router = APIRouter(prefix="/documents", tags=["documents"])
+log = logging.getLogger(__name__)
 MAX_FILE_BYTES = 10 * 1024 * 1024
+LIBRARY_LIMIT = 50
 
 
 def get_storage_dir() -> Path:
     return get_settings().upload_dir
 
-@router.post("", response_model=DocumentOut, status_code=201)
+
+def owned_document(document_id: UUID, db: Session, user: User) -> Document:
+    """The user's document, or 404 — also for other users' documents, so ids reveal nothing."""
+    doc = db.scalar(select(Document).where(Document.id == document_id, Document.owner_id == user.id))
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+    return doc
+
+
+@router.post("", response_model=DocumentOut, status_code=status.HTTP_201_CREATED)
 def upload_document(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -27,14 +39,14 @@ def upload_document(
 ):
     filename = Path((file.filename or "").replace("\\", "/")).name
     if not filename or len(filename) > 255 or not filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=415, detail="Only .pdf files are supported")
+        raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="Only .pdf files are supported")
     if file.content_type not in {"application/pdf", "application/octet-stream"}:
-        raise HTTPException(status_code=415, detail="Expected PDF content type")
+        raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="Expected PDF content type")
     data = file.file.read(MAX_FILE_BYTES + 1)
     if len(data) > MAX_FILE_BYTES:
-        raise HTTPException(status_code=413, detail="PDF exceeds 10 MB limit")
+        raise HTTPException(status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail="PDF exceeds 10 MB limit")
     if not data.startswith(b"%PDF-"):
-        raise HTTPException(status_code=422, detail="Invalid PDF signature")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid PDF signature")
     pages = extract_pages(data)
 
     stored_filename = f"{uuid4().hex}.pdf"
@@ -43,39 +55,52 @@ def upload_document(
     stored_path.write_bytes(data)
     try:
         document = Document(
-            original_filename=filename, stored_filename=stored_filename,
+            original_filename=filename,
+            stored_filename=stored_filename,
             owner_id=user.id,
-            content_type="application/pdf", size_bytes=len(data),
-            page_count=len(pages), status="PROCESSED",
+            content_type="application/pdf",
+            size_bytes=len(data),
+            page_count=len(pages),
+            status="PROCESSED",
         )
+        document.pages = [DocumentPage(page_number=n, extracted_text=text) for n, text in enumerate(pages, start=1)]
         db.add(document)
-        db.flush()
-        for index, text in enumerate(pages, start=1):
-            db.add(DocumentPage(document_id=document.id, page_number=index, extracted_text=text))
         db.commit()
         db.refresh(document)
         return document
     except SQLAlchemyError:
         db.rollback()
         stored_path.unlink(missing_ok=True)
-        raise HTTPException(status_code=500, detail="Failed to save document")
+        log.exception("Saving an uploaded document failed")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to save document")
+
 
 @router.get("", response_model=list[DocumentOut])
 def list_documents(db: Session = Depends(get_db), user: User = Depends(current_user)):
-    return db.scalars(select(Document).where(Document.owner_id == user.id).order_by(Document.created_at.desc()).limit(50)).all()
+    query = select(Document).where(Document.owner_id == user.id).order_by(Document.created_at.desc()).limit(LIBRARY_LIMIT)
+    return db.scalars(query).all()
+
 
 @router.get("/{document_id}", response_model=DocumentOut)
 def get_document(document_id: UUID, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    doc = db.scalar(select(Document).where(Document.id == document_id, Document.owner_id == user.id))
-    if doc is None:
-        raise HTTPException(status_code=404, detail="Document not found")
-    return doc
+    return owned_document(document_id, db, user)
+
 
 @router.get("/{document_id}/pages", response_model=list[DocumentPageOut])
 def get_pages(document_id: UUID, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    doc = db.scalar(select(Document).where(Document.id == document_id, Document.owner_id == user.id))
-    if doc is None:
-        raise HTTPException(status_code=404, detail="Document not found")
-    return db.scalars(
-        select(DocumentPage).where(DocumentPage.document_id == document_id).order_by(DocumentPage.page_number)
-    ).all()
+    return owned_document(document_id, db, user).pages
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_document(
+    document_id: UUID,
+    db: Session = Depends(get_db),
+    storage_dir: Path = Depends(get_storage_dir),
+    user: User = Depends(current_user),
+):
+    doc = owned_document(document_id, db, user)
+    stored_path = storage_dir / doc.stored_filename
+    db.delete(doc)  # pages go with it (ORM cascade and ON DELETE CASCADE)
+    db.commit()
+    stored_path.unlink(missing_ok=True)  # after the commit, so a failed delete keeps the file
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

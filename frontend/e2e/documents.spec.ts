@@ -36,4 +36,24 @@ test('an account can upload, reopen, and read its PDF after signing in again', a
   await page.reload();
   await expect(page.getByRole('button', { name: new RegExp(filename) })).toBeVisible();
   await expect(page.locator('.page pre')).toContainText('Portfolio browser smoke');
+
+  await expect(page.getByText(email)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('group', { name: 'Confirm delete' }).getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('status')).toContainText('Deleted ' + filename);
+  await expect(page.getByText('Your uploaded PDFs will appear here.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: new RegExp(filename) })).toHaveCount(0);
+});
+
+test('a file that is not a PDF is rejected before upload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Email address').fill(`reject-${Date.now()}@example.com`);
+  await page.getByLabel('Password', { exact: true }).fill('Local-test-password-42');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await page.locator('#pdf-file').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+  await expect(page.getByRole('alert')).toContainText('notes.txt is not a PDF');
+  await expect(page.getByRole('button', { name: 'Upload & extract' })).toBeDisabled();
 });

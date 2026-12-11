@@ -48,3 +48,10 @@ def test_successful_sign_in_clears_earlier_failures(client, register):
 def test_tampered_token_is_rejected(client, auth):
     bad = {"Authorization": auth["Authorization"][:-2] + "xx"}
     assert client.get("/api/documents", headers=bad).status_code == 401
+
+
+def test_me_returns_the_signed_in_account(client, register):
+    email, headers = register("Me@Example.com")
+    body = client.get("/api/auth/me", headers=headers).json()
+    assert body["email"] == "me@example.com"
+    assert client.get("/api/auth/me").status_code == 401

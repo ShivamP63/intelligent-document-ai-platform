@@ -21,3 +21,4 @@ storage/processed/
 ml/models/*.joblib
 ml/models/*.pkl
 *.egg-info/
+frontend/test-results/
