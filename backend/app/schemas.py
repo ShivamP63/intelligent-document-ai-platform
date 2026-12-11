@@ -64,7 +64,7 @@ class SearchHitOut(BaseModel):
 class SearchOut(BaseModel):
     query: str
     mode: str
-    match: str
+    match: str | None = None
     results: list[SearchHitOut]
 
 
