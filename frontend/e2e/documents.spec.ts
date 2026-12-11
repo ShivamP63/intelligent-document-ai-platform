@@ -49,8 +49,15 @@ test('an account can upload, reopen, and read its PDF after signing in again', a
   await card.getByRole('button', { name: 'Close' }).click();
   await expect(card).toBeHidden();
 
-  // Search inside documents: an exact match first, then a question with words the page lacks.
+  // Search by meaning (the default) finds the page from a description that shares no words with it.
   const search = page.getByRole('search');
+  await search.getByLabel('Search inside your documents').fill('words you can highlight in a file');
+  await search.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByText('closest in meaning first')).toBeVisible();
+  await expect(page.locator('.hit-button').first()).toContainText(filename + ' · Page 1');
+
+  // Exact words: a match of every word first, then a question with words the page lacks.
+  await search.getByRole('radio', { name: 'Exact words' }).check();
   await search.getByLabel('Search inside your documents').fill('selectable text');
   await search.getByRole('button', { name: 'Search' }).click();
   await expect(page.getByText('1 page matches every word.')).toBeVisible();

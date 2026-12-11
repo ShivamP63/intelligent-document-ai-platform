@@ -88,7 +88,8 @@ creates it, roll back by restoring the backup taken before the switch instead.
 
 ## Background jobs
 
-The API runs a job worker thread that indexes and classifies uploads. To see failed or stuck jobs
+The API runs a job worker thread that indexes, classifies and embeds uploads (a 50-page document
+takes about a minute to embed on one CPU thread; the document shows "Processing…" meanwhile). To see failed or stuck jobs
 (read-only):
 
 ```bash
@@ -96,7 +97,7 @@ docker exec docai-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d docai_local -c "
 ```
 
 Users can retry a failed job from the reader ("Try again"). A job cut off by a deploy or restart is
-requeued automatically after 10 minutes.
+requeued automatically after 30 minutes.
 
 ## Rules for the shared host
 

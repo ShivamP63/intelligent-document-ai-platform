@@ -1,0 +1,493 @@
+{
+  "method": "semantic (cosine distance between query and chunk embeddings, pgvector, best chunk per page)",
+  "evaluated_at": "2026-12-11T07:02:44+00:00",
+  "corpus": {
+    "documents": 40,
+    "pages": 259,
+    "chunks": 1573,
+    "corpus_sha256": "066864f0253386ac181ecc1a3194ad682b52eef39b5aadf1d263a222efe3c3db"
+  },
+  "question_set": {
+    "questions": 40,
+    "sha256": "a731d2f8e7aa22632148dd35c3e887045fdd67481fb28fc08222f0f36ad5df9a"
+  },
+  "correct_if": "the result's document and page hold the question's evidence phrase",
+  "embedding": {
+    "model": "bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "seconds_to_embed_corpus": 254.3
+  },
+  "modes": {
+    "semantic": {
+      "overall": {
+        "hit@1": 0.675,
+        "hit@3": 0.9,
+        "hit@5": 0.925,
+        "hit@10": 0.975,
+        "mrr@10": 0.7942,
+        "questions": 40
+      },
+      "by_style": {
+        "keyword": {
+          "hit@1": 0.6818,
+          "hit@3": 0.9091,
+          "hit@5": 0.9091,
+          "hit@10": 0.9545,
+          "mrr@10": 0.7936,
+          "questions": 22
+        },
+        "paraphrase": {
+          "hit@1": 0.6667,
+          "hit@3": 0.8889,
+          "hit@5": 0.9444,
+          "hit@10": 1.0,
+          "mrr@10": 0.7951,
+          "questions": 18
+        }
+      },
+      "no_results": 0,
+      "questions": [
+        {
+          "id": "q01",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-21966 p3",
+            "2025-21966 p23",
+            "2025-21966 p22"
+          ]
+        },
+        {
+          "id": "q02",
+          "style": "keyword",
+          "rank": 8,
+          "results": 10,
+          "top": [
+            "2025-21966 p49",
+            "2025-21966 p45",
+            "2025-19623 p1"
+          ]
+        },
+        {
+          "id": "q03",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-21966 p8",
+            "2025-21966 p14",
+            "2025-21966 p40"
+          ]
+        },
+        {
+          "id": "q04",
+          "style": "paraphrase",
+          "rank": 2,
+          "results": 10,
+          "top": [
+            "2025-21966 p49",
+            "2025-21966 p9",
+            "2025-21966 p40"
+          ]
+        },
+        {
+          "id": "q05",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-21966 p9",
+            "2025-21966 p8",
+            "2025-21966 p25"
+          ]
+        },
+        {
+          "id": "q06",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-21966 p42",
+            "2025-21966 p43",
+            "2025-21966 p41"
+          ]
+        },
+        {
+          "id": "q07",
+          "style": "keyword",
+          "rank": null,
+          "results": 10,
+          "top": [
+            "2025-21966 p6",
+            "2025-21966 p49",
+            "2025-21966 p45"
+          ]
+        },
+        {
+          "id": "q08",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-21966 p48",
+            "2025-21966 p50",
+            "2025-21966 p1"
+          ]
+        },
+        {
+          "id": "q09",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-21966 p43",
+            "2025-22496 p1",
+            "2025-19673 p3"
+          ]
+        },
+        {
+          "id": "q10",
+          "style": "paraphrase",
+          "rank": 2,
+          "results": 10,
+          "top": [
+            "2025-21966 p14",
+            "2025-21966 p15",
+            "2025-21966 p16"
+          ]
+        },
+        {
+          "id": "q11",
+          "style": "keyword",
+          "rank": 2,
+          "results": 10,
+          "top": [
+            "2025-21966 p11",
+            "2025-21966 p10",
+            "2025-21966 p9"
+          ]
+        },
+        {
+          "id": "q12",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19713 p23",
+            "2025-19713 p12",
+            "2025-19713 p8"
+          ]
+        },
+        {
+          "id": "q13",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19713 p22",
+            "2025-19713 p6",
+            "2025-19713 p12"
+          ]
+        },
+        {
+          "id": "q14",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19713 p18",
+            "2025-19713 p12",
+            "2025-19713 p16"
+          ]
+        },
+        {
+          "id": "q15",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19713 p25",
+            "2025-19713 p2",
+            "2025-19713 p19"
+          ]
+        },
+        {
+          "id": "q16",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19713 p9",
+            "2025-19713 p2",
+            "2025-19713 p6"
+          ]
+        },
+        {
+          "id": "q17",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19639 p2",
+            "2025-19639 p7",
+            "2025-19639 p3"
+          ]
+        },
+        {
+          "id": "q18",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19639 p1",
+            "2025-19639 p2",
+            "2025-19713 p23"
+          ]
+        },
+        {
+          "id": "q19",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19639 p3",
+            "2025-19639 p4",
+            "2025-19639 p1"
+          ]
+        },
+        {
+          "id": "q20",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19639 p4",
+            "2025-19639 p6",
+            "2025-19639 p3"
+          ]
+        },
+        {
+          "id": "q21",
+          "style": "paraphrase",
+          "rank": 2,
+          "results": 10,
+          "top": [
+            "2025-19639 p1",
+            "2025-19639 p2",
+            "2025-19639 p6"
+          ]
+        },
+        {
+          "id": "q22",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19921 p1",
+            "2025-19921 p3",
+            "2025-19921 p2"
+          ]
+        },
+        {
+          "id": "q23",
+          "style": "paraphrase",
+          "rank": 9,
+          "results": 10,
+          "top": [
+            "2025-19673 p1",
+            "2025-19673 p3",
+            "2025-22495 p1"
+          ]
+        },
+        {
+          "id": "q24",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19921 p16",
+            "2025-19921 p10",
+            "2025-19284 p1"
+          ]
+        },
+        {
+          "id": "q25",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19921 p13",
+            "2025-19921 p2",
+            "2025-19921 p3"
+          ]
+        },
+        {
+          "id": "q26",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19921 p19",
+            "2025-19921 p17",
+            "2025-19921 p14"
+          ]
+        },
+        {
+          "id": "q27",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19921 p10",
+            "2025-19921 p11",
+            "2025-19921 p2"
+          ]
+        },
+        {
+          "id": "q28",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-22495 p1",
+            "2025-22495 p2",
+            "2025-23738 p2"
+          ]
+        },
+        {
+          "id": "q29",
+          "style": "paraphrase",
+          "rank": 5,
+          "results": 10,
+          "top": [
+            "2025-19384 p5",
+            "2025-19384 p6",
+            "2025-22495 p3"
+          ]
+        },
+        {
+          "id": "q30",
+          "style": "keyword",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-22495 p4",
+            "2025-22496 p1",
+            "2025-22495 p5"
+          ]
+        },
+        {
+          "id": "q31",
+          "style": "keyword",
+          "rank": 2,
+          "results": 10,
+          "top": [
+            "2025-22848 p1",
+            "2025-20085 p1",
+            "2025-21477 p2"
+          ]
+        },
+        {
+          "id": "q32",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-20085 p1",
+            "2025-20085 p4",
+            "2025-21477 p2"
+          ]
+        },
+        {
+          "id": "q33",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-20085 p8",
+            "2025-20085 p1",
+            "2025-21479 p4"
+          ]
+        },
+        {
+          "id": "q34",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19384 p4",
+            "2025-19921 p16",
+            "2025-19384 p5"
+          ]
+        },
+        {
+          "id": "q35",
+          "style": "keyword",
+          "rank": 2,
+          "results": 10,
+          "top": [
+            "2025-19384 p3",
+            "2025-19384 p1",
+            "2025-19384 p4"
+          ]
+        },
+        {
+          "id": "q36",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-23092 p3",
+            "2025-23092 p1",
+            "2025-23092 p2"
+          ]
+        },
+        {
+          "id": "q37",
+          "style": "keyword",
+          "rank": 2,
+          "results": 10,
+          "top": [
+            "2025-23092 p1",
+            "2025-23092 p2",
+            "2025-23092 p3"
+          ]
+        },
+        {
+          "id": "q38",
+          "style": "paraphrase",
+          "rank": 1,
+          "results": 10,
+          "top": [
+            "2025-19174 p4",
+            "2025-19174 p6",
+            "2025-19174 p5"
+          ]
+        },
+        {
+          "id": "q39",
+          "style": "keyword",
+          "rank": 3,
+          "results": 10,
+          "top": [
+            "2025-19174 p3",
+            "2025-19174 p4",
+            "2025-19174 p7"
+          ]
+        },
+        {
+          "id": "q40",
+          "style": "paraphrase",
+          "rank": 2,
+          "results": 10,
+          "top": [
+            "2025-21966 p20",
+            "2025-21966 p19",
+            "2025-21966 p12"
+          ]
+        }
+      ]
+    }
+  }
+}

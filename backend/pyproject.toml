@@ -12,7 +12,11 @@ dependencies = [
   "sqlalchemy>=2,<3", "psycopg[binary]>=3,<4",
   "alembic>=1.13,<2", "PyJWT>=2.9,<3", "pwdlib[argon2]>=0.2,<1", "email-validator>=2.2,<3",
   # Pinned: the served model was trained and verified with this version (see app/ml/artifacts).
-  "scikit-learn==1.10.0"
+  "scikit-learn==1.10.0",
+  # Local embeddings for semantic search (app/embeddings): ONNX Runtime instead of PyTorch keeps
+  # the image and memory small. Pinned so stored vectors stay comparable with new ones.
+  "onnxruntime==1.32.0", "tokenizers==0.23.3",
+  "pgvector>=0.3,<1"
 ]
 
 [project.optional-dependencies]

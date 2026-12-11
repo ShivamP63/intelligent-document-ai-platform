@@ -17,7 +17,7 @@ from app.models.job import FAILED, QUEUED, RUNNING, SUCCEEDED
 
 log = logging.getLogger(__name__)
 RETRY_BASE = timedelta(seconds=15)
-STALE_AFTER = timedelta(minutes=10)
+STALE_AFTER = timedelta(minutes=30)  # well above the longest job: a 50-page document's embeddings
 
 
 class AlreadyQueued(Exception):
