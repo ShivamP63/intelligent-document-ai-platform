@@ -82,11 +82,24 @@ def test_deleted_documents_disappear_from_search(pg_client, pg_register):
     assert search(pg_client, alice, q="ozone").json()["results"] == []
 
 
+def test_any_mode_ranks_pages_with_more_of_the_words_first(pg_client, pg_register):
+    _, alice = pg_register()
+    upload(pg_client, alice, "air.pdf", AIR)
+    upload(pg_client, alice, "fish.pdf", FISH)
+    question = "how often do stations send their ozone measurements?"
+    assert search(pg_client, alice, q=question).json()["results"] == []  # "all" needs every word
+    body = search(pg_client, alice, q=question, match="any").json()
+    assert body["match"] == "any"
+    assert (body["results"][0]["filename"], body["results"][0]["page_number"]) == ("air.pdf", 2)
+    assert search(pg_client, alice, q="ozone", match="every").status_code == 422
+
+
 def test_queries_without_meaningful_words_are_rejected_clearly(pg_client, pg_register):
     _, alice = pg_register()
     response = search(pg_client, alice, q="the and of")
     assert response.status_code == 422
     assert "common word" in response.json()["detail"]
+    assert search(pg_client, alice, q="the and of", match="any").status_code == 422
     assert search(pg_client, alice, q="").status_code == 422
     assert search(pg_client, alice, q="x" * 201).status_code == 422
 

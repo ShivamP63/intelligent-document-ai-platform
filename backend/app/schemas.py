@@ -53,6 +53,7 @@ class SearchHitOut(BaseModel):
 class SearchOut(BaseModel):
     query: str
     mode: str
+    match: str
     results: list[SearchHitOut]
 
 

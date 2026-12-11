@@ -2,6 +2,7 @@ import logging
 from pathlib import Path
 from uuid import UUID, uuid4
 from dataclasses import asdict
+from typing import Literal
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -106,15 +107,16 @@ def search_documents(
     q: str = Query(min_length=1, max_length=200, description="Words or phrases; supports \"quoted phrases\", OR and -exclude"),
     limit: int = Query(10, ge=1, le=50),
     document_id: UUID | None = Query(None, description="Only search this document"),
+    match: Literal["all", "any"] = Query("all", description="all: every word must appear; any: at least one, ranked by how well they match"),
     db: Session = Depends(get_db),
     user: User = Depends(current_user),
 ):
     """Keyword search over the signed-in user's documents; one result per matching page."""
     try:
-        hits = keyword_search(db, user.id, q, limit=limit, document_id=document_id)
+        hits = keyword_search(db, user.id, q, limit=limit, document_id=document_id, match=match)
     except EmptyQuery as error:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)) from error
-    return {"query": q, "mode": "keyword", "results": [asdict(hit) for hit in hits]}
+    return {"query": q, "mode": "keyword", "match": match, "results": [asdict(hit) for hit in hits]}
 
 
 @router.get("/{document_id}", response_model=DocumentOut)
