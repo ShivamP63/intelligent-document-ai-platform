@@ -1,6 +1,7 @@
 from datetime import datetime
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, computed_field
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 from app.ml.classifier import LABEL_NAMES, LOW_CONFIDENCE_BELOW
 
 
@@ -72,3 +73,29 @@ class DocumentPageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     page_number: int
     extracted_text: str
+
+
+class QuestionIn(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    document_id: UUID | None = None  # only use this document
+
+
+class CitationOut(BaseModel):
+    number: int  # the [n] used in the answer text
+    chunk_id: int
+    document_id: UUID
+    filename: str
+    page_number: int
+    text: str  # the passage the answer relied on
+
+
+class AnswerOut(BaseModel):
+    question: str
+    status: Literal["answered", "quoted", "not_found"]
+    answer: str | None  # plain text with [n] citation markers; never HTML
+    citations: list[CitationOut]
+    provider: str | None
+    model: str | None
+    fallback_reason: str | None  # not_configured, rate_limited, model_error or uncited
+    prompt_version: str
+    questions_left_today: int

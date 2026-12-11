@@ -28,6 +28,10 @@ class Settings:
     upload_dir: Path
     version: str
     run_worker: bool
+    # Answers (M4): Groq's free plan. Without a key, answers quote the documents instead.
+    groq_api_key: str | None = None
+    answer_model: str = "openai/gpt-oss-120b"
+    questions_per_day: int = 20
 
     @property
     def is_production(self) -> bool:
@@ -49,6 +53,9 @@ def load_settings() -> Settings:
         version=os.getenv("APP_VERSION", "dev"),
         # The background job worker runs in the API process; tests run jobs explicitly instead.
         run_worker=os.getenv("RUN_WORKER", "false" if os.getenv("APP_ENV") == "test" else "true").lower() == "true",
+        groq_api_key=os.getenv("GROQ_API_KEY") or None,
+        answer_model=os.getenv("ANSWER_MODEL", "openai/gpt-oss-120b"),
+        questions_per_day=int(os.getenv("QUESTIONS_PER_DAY", "20")),
     )
 
 

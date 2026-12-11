@@ -16,7 +16,9 @@ dependencies = [
   # Local embeddings for semantic search (app/embeddings): ONNX Runtime instead of PyTorch keeps
   # the image and memory small. Pinned so stored vectors stay comparable with new ones.
   "onnxruntime==1.32.0", "tokenizers==0.23.3",
-  "pgvector>=0.3,<1"
+  "pgvector>=0.3,<1",
+  # Calls the answer model's HTTP API (Groq) for M4 question answering.
+  "httpx>=0.27,<1"
 ]
 
 [project.optional-dependencies]
