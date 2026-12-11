@@ -5,11 +5,11 @@ import Reader from './components/Reader';
 import UploadPanel from './components/UploadPanel';
 import ModelCardDialog from './components/ModelCardDialog';
 import SearchPanel from './components/SearchPanel';
-import { classifyDocument, deleteDocument, getAccount, listDocuments, uploadDocument } from './api/documents';
+import { classifyDocument, deleteDocument, getAccount, listDocuments, processDocument, uploadDocument } from './api/documents';
 import { isHostedDemo } from './api/demo';
 import { ApiError, errorMessage, isAbort } from './api/request';
 import { plural } from './format';
-import type { DocumentSummary, SearchHit } from './types';
+import { isProcessing, type DocumentSummary, type SearchHit } from './types';
 
 type Feedback = { text: string; error?: boolean };
 
@@ -47,6 +47,22 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
     return () => controller.abort();
   }, [reportError]);
 
+  // While any document is being processed in the background, refresh the library until it is done.
+  const pending = documents.some(doc => isProcessing(doc.processing));
+  useEffect(() => {
+    if (!pending || isHostedDemo) return;
+    const controller = new AbortController();
+    const timer = setInterval(() => {
+      listDocuments(controller.signal)
+        .then(items => setDocuments(current => {
+          const fresh = new Map(items.map(item => [item.id, item]));
+          return current.map(item => fresh.get(item.id) ?? item);
+        }))
+        .catch(error => { if (!isAbort(error)) reportError(error); });
+    }, 1500);
+    return () => { clearInterval(timer); controller.abort(); };
+  }, [pending, reportError]);
+
   useEffect(() => {
     document.title = selected ? `${selected.original_filename} · Document AI` : 'Document AI · Document workspace';
   }, [selected]);
@@ -58,7 +74,8 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
       const doc = await uploadDocument(file);
       setDocuments(items => [doc, ...items.filter(item => item.id !== doc.id)]);
       setSelectedId(doc.id);
-      setFeedback({ text: `Uploaded ${doc.original_filename} — extracted ${plural(doc.page_count, 'page')}.` });
+      setFeedback({ text: `Uploaded ${doc.original_filename} — extracted ${plural(doc.page_count, 'page')}.`
+        + (isProcessing(doc.processing) ? ' Indexing it for search now.' : '') });
       return true;
     } catch (error) {
       reportError(error);
@@ -84,6 +101,15 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
   function openHit(hit: SearchHit) {
     setSelectedId(hit.document_id);
     setFocus({ id: hit.document_id, page: hit.page_number, at: Date.now() });
+  }
+
+  async function reprocess(doc: DocumentSummary) {
+    try {
+      const processing = await processDocument(doc.id);
+      setDocuments(items => items.map(item => (item.id === doc.id ? { ...item, processing } : item)));
+    } catch (error) {
+      reportError(error);
+    }
   }
 
   async function classify(doc: DocumentSummary) {
@@ -122,7 +148,7 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
       <div className="workspace-grid">
         <Library documents={documents} loading={loading} selectedId={selectedId} onSelect={setSelectedId} />
         <Reader document={selected} focusPage={focus?.id === selectedId ? focus : null} onDelete={remove} onError={reportError}
-          onClassify={isHostedDemo ? undefined : classify} onShowModel={isHostedDemo ? undefined : () => setShowModel(true)} />
+          onClassify={isHostedDemo ? undefined : classify} onProcess={isHostedDemo ? undefined : reprocess} onShowModel={isHostedDemo ? undefined : () => setShowModel(true)} />
       </div>
       {!isHostedDemo && <ModelCardDialog open={showModel} onClose={() => setShowModel(false)} />}
     </main>

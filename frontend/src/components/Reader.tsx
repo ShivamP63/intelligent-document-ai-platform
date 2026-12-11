@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getPages } from '../api/documents';
 import { errorMessage, isAbort } from '../api/request';
 import { fileSize, plural, uploadedAt } from '../format';
-import type { DocumentPage, DocumentSummary } from '../types';
+import { isProcessing, type DocumentPage, type DocumentSummary } from '../types';
 
 type Props = {
   document: DocumentSummary | undefined;
@@ -11,6 +11,7 @@ type Props = {
   /** Absent in the browser-only demo, which has no classifier. */
   onClassify?: (doc: DocumentSummary) => Promise<void>;
   onShowModel?: () => void;
+  onProcess?: (doc: DocumentSummary) => Promise<void>;
   /** A page to scroll to once this document's pages have loaded (from a search result). */
   focusPage?: { page: number; at: number } | null;
 };
@@ -19,7 +20,7 @@ type Props = {
 // never be shown under another, and the reader never shows a stale page list.
 type Loaded = { id: string; pages: DocumentPage[] } | { id: string; error: string };
 
-export default function Reader({ document: doc, onDelete, onError, onClassify, onShowModel, focusPage }: Props) {
+export default function Reader({ document: doc, onDelete, onError, onClassify, onShowModel, onProcess, focusPage }: Props) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -138,7 +139,8 @@ export default function Reader({ document: doc, onDelete, onError, onClassify, o
               <button type="button" className="quiet-button" disabled={deleting} onClick={() => setConfirming(false)}>Cancel</button>
             </div>}
       </header>
-      {onClassify && <DocumentType doc={doc} classifying={classifying} onClassify={classify} onShowModel={onShowModel} />}
+      {onClassify && <DocumentType doc={doc} classifying={classifying} onClassify={classify} onShowModel={onShowModel}
+        onProcess={onProcess ? () => onProcess(doc) : undefined} />}
       {!current && <div className="page-skeleton" aria-label="Loading pages"><span /><span /><span /></div>}
       {current && 'error' in current && <p className="panel-note">The pages could not be loaded. {current.error}</p>}
       {pages.map(page => <article className={`page${highlighted === page.page_number ? ' focused' : ''}`} id={`page-${page.page_number}`} key={page.page_number}>
@@ -153,9 +155,26 @@ export default function Reader({ document: doc, onDelete, onError, onClassify, o
   </section>;
 }
 
-function DocumentType({ doc, classifying, onClassify, onShowModel }: {
-  doc: DocumentSummary; classifying: boolean; onClassify: () => void; onShowModel?: () => void;
+function DocumentType({ doc, classifying, onClassify, onShowModel, onProcess }: {
+  doc: DocumentSummary; classifying: boolean; onClassify: () => void; onShowModel?: () => void; onProcess?: () => void;
 }) {
+  const job = doc.processing;
+  if (isProcessing(job)) {
+    return <div className="doc-type" aria-live="polite">
+      <span className="doc-type-label">Document type</span>
+      <span className="doc-type-value"><span className="type-chip pending">Processing…</span>
+        <span className="type-confidence">Indexing for search and working out the type
+          {job!.attempts > 1 ? ` (attempt ${job!.attempts} of ${job!.max_attempts})` : ''}</span></span>
+    </div>;
+  }
+  if (job?.status === 'failed') {
+    return <div className="doc-type failed-state" role="alert">
+      <span className="doc-type-label">Document type</span>
+      <span className="doc-type-value"><span className="type-chip failed">Processing failed</span>
+        <span className="type-confidence">Tried {job.attempts} times. The text is saved; search and the document type may be missing or out of date.</span></span>
+      {onProcess && <button type="button" className="quiet-button" onClick={onProcess}>Try again</button>}
+    </div>;
+  }
   const result = doc.classification;
   const unsure = result && (!result.recognised || result.low_confidence);
   const percent = result ? `${Math.round(result.confidence * 100)}%` : '';

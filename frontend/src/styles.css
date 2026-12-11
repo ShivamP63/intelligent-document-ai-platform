@@ -180,6 +180,10 @@ h2 { font-size: 1.08rem; line-height: 1.35; letter-spacing: -.025em; }
 .confusion td.strong { color: #fff; font-weight: 600; }
 .model-notes { margin: 0; padding-left: 18px; display: grid; gap: 10px; font-size: .88rem; line-height: 1.55; }
 .model-meta { margin: 22px 0 0; color: var(--muted); font-size: .78rem; }
+/* Background processing state */
+.type-chip.pending { background: #eef2f6; color: #34495e; border-color: #c9d4df; }
+.doc-type.failed-state { border-color: #ecc5bf; background: #fffaf8; }
+.type-chip.failed { background: #fbeeec; color: #8a2f22; border-color: #ecc5bf; }
 /* Search inside documents */
 .search-panel { margin: 0 0 23px; padding: 18px 23px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .search-form label { display: block; font-weight: 650; font-size: 1.02rem; letter-spacing: -.02em; }
