@@ -28,3 +28,8 @@ backend/training/.cache/
 
 # Embedding model files (downloaded by app/embeddings/download.py)
 backend/models/
+
+# Credentials kept in text files by hand (keep real keys outside the repository, e.g. ~/.secrets/)
+*[Aa][Pp][Ii]*[Kk][Ee][Yy]*.txt
+*[Ss]ecret*.txt
+*[Tt]oken*.txt
