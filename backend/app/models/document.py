@@ -32,6 +32,16 @@ class Document(Base):
         order_by="DocumentChunk.chunk_index",
     )
 
+    jobs: Mapped[list["ProcessingJob"]] = relationship(  # noqa: F821
+        back_populates="document", cascade="all, delete-orphan", passive_deletes=True,
+        order_by="ProcessingJob.id.desc()", lazy="selectin",
+    )
+
+    @property
+    def processing(self):
+        """The latest background processing job, if any."""
+        return self.jobs[0] if self.jobs else None
+
     @property
     def classification(self):
         """The most recent classification, if the document has been classified."""

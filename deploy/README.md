@@ -59,6 +59,18 @@ aws s3 cp s3://<bucket>/postgres/<file>.sql.gz - | gunzip | docker exec -i docai
 The dump contains both databases (`docai_local` and `workflow_local`) and drops existing
 objects before recreating them, so stop both APIs first.
 
+## Background jobs
+
+The API runs a job worker thread that indexes and classifies uploads. To see failed or stuck jobs
+(read-only):
+
+```bash
+docker exec docai-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d docai_local -c "select id, document_id, status, attempts, last_error, updated_at from processing_jobs where status <> '\''succeeded'\'' order by id desc limit 20"'
+```
+
+Users can retry a failed job from the reader ("Try again"). A job cut off by a deploy or restart is
+requeued automatically after 10 minutes.
+
 ## Rules for the shared host
 
 - Never run `docker compose down -v`, or recreate the `postgres` service, on the host: the

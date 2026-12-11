@@ -10,12 +10,13 @@ from sqlalchemy.orm import Session
 from app.api.auth import current_user
 from app.config import get_settings
 from app.db import get_db
-from app.models import Document, DocumentChunk, DocumentPage, User
+from app.jobs.queue import AlreadyQueued, enqueue
+from app.jobs.worker import notify_worker
+from app.models import Document, DocumentPage, User
 from app.ml.classifier import NotEnoughText
 from app.ml.records import classify_document, ensure_model_version
-from app.processing.chunking import CHUNKER_VERSION, chunk_pages
 from app.processing.pdf import extract_pages
-from app.schemas import ClassificationOut, DocumentOut, DocumentPageOut, SearchOut
+from app.schemas import ClassificationOut, DocumentOut, DocumentPageOut, ProcessingOut, SearchOut
 from app.search.keyword import EmptyQuery, keyword_search
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -53,11 +54,9 @@ def upload_document(
         raise HTTPException(status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail="PDF exceeds 10 MB limit")
     if not data.startswith(b"%PDF-"):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid PDF signature")
+    # Extraction stays in the request (milliseconds), so a scanned or broken PDF is rejected at once
+    # with a clear message. Search indexing and classification run in a background job.
     pages = extract_pages(data)
-    try:
-        ensure_model_version(db)
-    except Exception:  # classification is optional; never block an upload on it
-        log.exception("Recording the model version failed")
 
     stored_filename = f"{uuid4().hex}.pdf"
     storage_dir.mkdir(parents=True, exist_ok=True)
@@ -74,20 +73,11 @@ def upload_document(
             status="PROCESSED",
         )
         document.pages = [DocumentPage(page_number=n, extracted_text=text) for n, text in enumerate(pages, start=1)]
-        document.chunks = [
-            DocumentChunk(page_number=c.page_number, chunk_index=c.chunk_index, char_start=c.char_start,
-                          char_end=c.char_end, text=c.text, chunker_version=CHUNKER_VERSION)
-            for c in chunk_pages(pages)
-        ]
-        try:
-            classify_document(db, document, "\n".join(pages))
-        except NotEnoughText:
-            pass
-        except Exception:
-            log.exception("Classifying an uploaded document failed")
         db.add(document)
+        enqueue(db, document)
         db.commit()
         db.refresh(document)
+        notify_worker()
         return document
     except SQLAlchemyError:
         db.rollback()
@@ -141,6 +131,20 @@ def classify(document_id: UUID, db: Session = Depends(get_db), user: User = Depe
     db.commit()
     db.refresh(result)
     return result
+
+
+@router.post("/{document_id}/process", response_model=ProcessingOut, status_code=status.HTTP_202_ACCEPTED)
+def process(document_id: UUID, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """Queue the document's processing again (after a failure, or to use newer models); 409 if one is in progress."""
+    doc = owned_document(document_id, db, user)
+    try:
+        job = enqueue(db, doc)
+    except AlreadyQueued as error:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This document is already being processed") from error
+    db.commit()
+    db.refresh(job)
+    notify_worker()
+    return job
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

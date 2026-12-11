@@ -20,6 +20,9 @@ with a trained and evaluated model. Semantic search and cited question answering
   that removes the stored file, its pages and the database record.
 - Document-type classification on upload, with confidence, an explicit "not recognised" result
   for unfamiliar documents, re-classification, and a model card in the app (see below).
+- Background processing: an upload returns as soon as the text is extracted, and a job queue in
+  PostgreSQL then indexes the document for search and classifies it, with retries, a visible status
+  and "Try again" after a failure.
 - Keyword search inside your documents (PostgreSQL full-text search): one result per page with
   a highlighted excerpt, opening the document at that page. It asks for every word first and,
   if no page has them all, shows the pages with the most of them and says so. Scored on a fixed

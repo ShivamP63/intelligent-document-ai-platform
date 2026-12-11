@@ -1,5 +1,17 @@
+export type Processing = {
+  status: 'queued' | 'running' | 'succeeded' | 'failed';
+  attempts: number;
+  max_attempts: number;
+  created_at: string;
+  finished_at?: string | null;
+};
+
+export const isProcessing = (p?: Processing | null) => p?.status === 'queued' || p?.status === 'running';
+
 export type DocumentSummary = {
   classification?: Classification | null;
+  /** The latest background processing job (search indexing and classification). */
+  processing?: Processing | null;
   id: string;
   original_filename: string;
   size_bytes: number;

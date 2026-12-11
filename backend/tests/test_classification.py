@@ -6,6 +6,7 @@ from app.ml import classifier
 from app.ml.classifier import LABEL_NAMES, NotEnoughText, classify, model_card
 from app.ml.preprocess import LEAK_MARKERS, clean_text
 from test_documents import upload
+from conftest import run_jobs
 
 PROPOSED_RULE = [
     "ENVIRONMENTAL PROTECTION AGENCY 40 CFR Part 52",
@@ -100,6 +101,10 @@ def test_too_little_text_is_not_classified():
 
 def test_upload_is_classified_and_can_be_reclassified(client, auth):
     doc = upload(client, auth, "proposal.pdf", text_pdf(PROPOSED_RULE)).json()
+    assert doc["classification"] is None and doc["processing"]["status"] == "queued"  # classified in the background
+    assert run_jobs(client) == 1
+    doc = client.get(f"/api/documents/{doc['id']}", headers=auth).json()
+    assert doc["processing"]["status"] == "succeeded"
     first = doc["classification"]
     assert first["label"] in LABEL_NAMES
     assert first["label_name"] == LABEL_NAMES[first["label"]]
@@ -116,19 +121,27 @@ def test_upload_is_classified_and_can_be_reclassified(client, auth):
 
 def test_short_document_is_uploaded_without_a_classification(client, auth):
     doc = upload(client, auth).json()
+    assert run_jobs(client) == 1
+    doc = client.get(f"/api/documents/{doc['id']}", headers=auth).json()
+    assert doc["processing"]["status"] == "succeeded"  # too short to classify is not a failure
     assert doc["classification"] is None
     response = client.post(f"/api/documents/{doc['id']}/classify", headers=auth)
     assert response.status_code == 422
     assert "too little text" in response.json()["detail"]
 
 
-def test_upload_succeeds_when_the_classifier_fails(client, auth, monkeypatch):
+def test_a_classifier_failure_does_not_affect_the_upload_and_is_retried(client, auth, monkeypatch):
     def broken(text):
         raise RuntimeError("model unavailable")
     monkeypatch.setattr("app.ml.records.classify", broken)
     response = upload(client, auth, "proposal.pdf", text_pdf(PROPOSED_RULE))
     assert response.status_code == 201
-    assert response.json()["classification"] is None
+    doc_id = response.json()["id"]
+    assert run_jobs(client) == 1
+    doc = client.get(f"/api/documents/{doc_id}", headers=auth).json()
+    assert doc["classification"] is None
+    assert (doc["processing"]["status"], doc["processing"]["attempts"]) == ("queued", 1)  # will be retried
+    assert client.get(f"/api/documents/{doc_id}/pages", headers=auth).json()[0]["extracted_text"]
 
 
 def test_classify_is_scoped_to_the_owner(client, register):
@@ -140,6 +153,8 @@ def test_classify_is_scoped_to_the_owner(client, register):
 
 def test_deleting_a_document_removes_its_classifications(client, auth):
     doc_id = upload(client, auth, "proposal.pdf", text_pdf(PROPOSED_RULE)).json()["id"]
+    run_jobs(client)
+    assert client.get(f"/api/documents/{doc_id}", headers=auth).json()["classification"] is not None
     assert client.delete(f"/api/documents/{doc_id}", headers=auth).status_code == 204
     assert client.post(f"/api/documents/{doc_id}/classify", headers=auth).status_code == 404
 
