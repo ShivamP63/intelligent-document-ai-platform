@@ -84,3 +84,29 @@ export type SearchHit = {
 export type SearchMode = 'keyword' | 'semantic' | 'hybrid';
 
 export type SearchResponse = { query: string; mode: SearchMode; match: 'all' | 'any' | null; results: SearchHit[] };
+
+/** A place in a document: what search results and citations open. */
+export type PageRef = { document_id: string; page_number: number };
+
+export type Citation = PageRef & {
+  /** The [n] used in the answer text. */
+  number: number;
+  chunk_id: number;
+  filename: string;
+  /** The passage the answer relied on. */
+  text: string;
+};
+
+export type AnswerResponse = {
+  question: string;
+  /** answered: written by the model from the passages; quoted: the closest sentences; not_found: no answer in the documents. */
+  status: 'answered' | 'quoted' | 'not_found';
+  /** Plain text with [n] citation markers. */
+  answer: string | null;
+  citations: Citation[];
+  provider: string | null;
+  model: string | null;
+  fallback_reason: 'not_configured' | 'rate_limited' | 'model_error' | 'uncited' | null;
+  prompt_version: string;
+  questions_left_today: number;
+};

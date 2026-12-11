@@ -70,6 +70,16 @@ test('an account can upload, reopen, and read its PDF after signing in again', a
   await hit.click();
   await expect(page.locator('.page.focused')).toContainText('Portfolio browser smoke');
 
+  // Asking a question: the browser test's API has no answer model configured, so the answer quotes the
+  // closest sentence and cites its page; the citation opens that page.
+  await page.getByLabel('Ask your documents').fill('What kind of text does the smoke test PDF contain?');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await expect(page.getByText('Quoted from your documents.')).toBeVisible();
+  await expect(page.locator('.answer-text')).toContainText('Portfolio browser smoke');
+  await expect(page.getByText('19 questions left today.')).toBeVisible();
+  await page.getByRole('button', { name: `Source 1: ${filename}, page 1` }).click();
+  await expect(page.locator('.page.focused')).toContainText('Portfolio browser smoke');
+
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await page.getByRole('group', { name: 'Confirm delete' }).getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('status')).toContainText('Deleted ' + filename);
