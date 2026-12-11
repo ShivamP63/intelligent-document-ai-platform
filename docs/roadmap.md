@@ -16,6 +16,7 @@ Releases are tagged only when their definition of done is met.
   - [x] Background processing for uploads (brought forward from M5, so embedding never slows uploads):
     a PostgreSQL job queue with retries, stale-job recovery and visible job state.
   - [ ] pgvector on the existing PostgreSQL container (needs approval: shared with the Java project).
+    Image, staged switch script and CI rehearsal ready; production switch pending approval.
   - [ ] Local embeddings (BGE-small, ONNX Runtime), semantic and hybrid search, scored on the same set.
 - [ ] **M4: Question answering with citations.** Retrieval-augmented answers that cite pages,
   with a small evaluation set for retrieval success and citation correctness.

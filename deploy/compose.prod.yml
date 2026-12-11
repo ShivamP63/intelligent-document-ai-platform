@@ -8,7 +8,12 @@
 name: docai
 services:
   postgres:
-    image: postgres:16-alpine
+    # postgres:16-alpine (pinned) plus pgvector; see deploy/postgres/Dockerfile. Moving the running
+    # container to it, or back, is done with deploy/postgres-image.sh, never by a normal deploy.
+    build: ./postgres
+    image: docai-postgres:16-pgvector0.8.7
+    # Start again after a host reboot (the Java API's database lives here too).
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-docai_local}
       POSTGRES_USER: ${POSTGRES_USER:-docai_dev}
