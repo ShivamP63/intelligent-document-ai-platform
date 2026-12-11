@@ -11,7 +11,7 @@ import httpx
 import pytest
 from sqlalchemy import text
 from app.answers.groq import URL, GroqAnswerModel
-from app.answers.prompt import Passage, cited_numbers, is_not_found, remove_invalid_citations
+from app.answers.prompt import Passage, cited_numbers, is_not_found, normalise, remove_invalid_citations
 from app.answers.extractive import sentences
 from app.answers.provider import Generation, GenerationFailed, RateLimited
 from app.answers.service import cooldown
@@ -217,6 +217,22 @@ def test_citations_are_read_in_order_and_checked():
     assert cited_numbers("A [2]. B [1][2]. C [7].", sent) == [2, 1]
     assert remove_invalid_citations("A [2]. C [7].", sent) == "A [2]. C ."
     assert is_not_found(" NOT_FOUND. ") and not is_not_found("NOT_FOUND because")
+
+
+def test_the_models_own_citation_style_and_spaces_are_normalised():
+    # Real gpt-oss output seen on Groq: "Comments are due by March\u202f3【1】".
+    assert normalise("Comments are due by March\u202f3【1】") == "Comments are due by March 3[1]"
+    assert normalise("Due soon【2†L4-L6】 and later【 3 】.") == "Due soon[2] and later[3]."
+    assert cited_numbers(normalise("A【1】 B[2]"), passages(2)) == [1, 2]
+
+
+def test_an_answer_in_the_models_own_citation_style_is_kept(pg_client, library):
+    alice, air, _ = library
+    use(ScriptedModel(lambda p: f"Comments are due by March\u202f3【{passage_number(p, 'March 3')}】"))
+    body = ask(pg_client, alice, "When is the deadline for public feedback?").json()
+    assert body["status"] == "answered"
+    assert body["answer"].startswith("Comments are due by March 3[")
+    assert body["citations"][0]["page_number"] == 2
 
 
 def test_sentences_are_split_without_breaking_numbers():

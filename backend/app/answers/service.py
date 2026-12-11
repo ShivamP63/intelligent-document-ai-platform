@@ -20,7 +20,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from app.answers.extractive import quote_answer
-from app.answers.prompt import PROMPT_VERSION, SYSTEM, Passage, cited_numbers, is_not_found, remove_invalid_citations, user_message
+from app.answers.prompt import PROMPT_VERSION, SYSTEM, Passage, cited_numbers, is_not_found, normalise, remove_invalid_citations, user_message
 from app.answers.provider import AnswerModel, GenerationFailed, RateLimited
 from app.embeddings.bge import get_embedder
 from app.models import DocumentChunk, QuestionUsage
@@ -135,11 +135,12 @@ def _answer(db: Session, user_id: UUID, question: str, model: AnswerModel | None
         else:
             base = dict(passages=passages, top_score=top, prompt_tokens=generation.prompt_tokens,
                         completion_tokens=generation.completion_tokens)
-            if is_not_found(generation.text):
+            generated = normalise(generation.text)
+            if is_not_found(generated):
                 return Answer(question, NOT_FOUND, None, [], model.provider, generation.model, None, **base)
-            numbers = cited_numbers(generation.text, passages)
+            numbers = cited_numbers(generated, passages)
             if numbers:
-                text = remove_invalid_citations(generation.text, passages)
+                text = remove_invalid_citations(generated, passages)
                 return Answer(question, ANSWERED, text, [passages[n - 1] for n in numbers], model.provider,
                               generation.model, None, **base)
             reason = "uncited"  # an answer that cites nothing it was given is not shown
