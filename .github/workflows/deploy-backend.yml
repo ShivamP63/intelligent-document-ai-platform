@@ -1,0 +1,56 @@
+name: Deploy backend
+# Runs after the checks pass on main (or by hand). GitHub signs in to AWS with a short-lived
+# OIDC token, so the repository holds no AWS keys. The workflow asks the EC2 host, through
+# AWS Systems Manager, to check out the commit and run deploy/host-deploy.sh.
+on:
+  workflow_run:
+    workflows: [Backend and frontend checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+env:
+  AWS_REGION: us-east-2
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      INSTANCE_ID: ${{ vars.AWS_INSTANCE_ID }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Deploy ${{ env.SHA }} on the EC2 host
+        run: |
+          set -euo pipefail
+          params=$(jq -nc --arg sha "$SHA" '{
+            commands: [
+              "set -eu",
+              "cd /opt/docai",
+              "git fetch --quiet origin",
+              ("git checkout --quiet --detach " + $sha),
+              ("bash deploy/host-deploy.sh " + $sha)
+            ],
+            executionTimeout: ["1200"]
+          }')
+          id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript \
+            --comment "Deploy document API ${SHA:0:7}" --parameters "$params" --query Command.CommandId --output text)
+          echo "SSM command $id"
+          status=Pending
+          for _ in $(seq 1 120); do
+            sleep 10
+            status=$(aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending|InProgress|Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text
+          echo "Deployment status: $status"
+          [ "$status" = Success ]

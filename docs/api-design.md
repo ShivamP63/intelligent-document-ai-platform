@@ -1,13 +1,20 @@
-# API — Sprint 1 (implemented source, pending full deployment verification)
+# API
+
+All routes are under `/api`. Document routes need `Authorization: Bearer <token>` from
+register or sign-in. Errors use FastAPI's `{"detail": ...}` body.
 
 | Method | Route | Description |
 |---|---|---|
-| GET | /api/health | Health endpoint |
-| POST | /api/documents | Upload <=10 MB text PDF, extract selectable text and save metadata/page text |
-| GET | /api/documents | List newest 50 documents |
-| GET | /api/documents/{id} | Document metadata |
-| GET | /api/documents/{id}/pages | Extracted text by page |
+| GET | `/health` | `{"status","version","database"}`; 503 if the database is unavailable |
+| POST | `/auth/register` | `{email, password}` (8–128 characters) → `{access_token}`; 409 if the email exists |
+| POST | `/auth/login` | `{email, password}` → `{access_token}`; 401 on bad credentials; 429 after 5 failures in 15 minutes |
+| POST | `/documents` | Multipart `file`: text PDF ≤ 10 MB and ≤ 50 pages → document metadata (201) |
+| GET | `/documents` | The signed-in user's 50 newest documents |
+| GET | `/documents/{id}` | Metadata for one of the user's documents |
+| GET | `/documents/{id}/pages` | Extracted text by page |
 
-Invalid extension/content type: 415; invalid/scanned/encrypted PDF: 422; too large: 413; missing record: 404.
+Upload errors: wrong extension or content type → 415; too large → 413; invalid, encrypted,
+scanned or over-long PDF → 422. Documents owned by someone else → 404. Tokens expire after
+12 hours.
 
-Later: document classification, keyword/semantic search, citations and RAG.
+Planned: classification, keyword and semantic search, and `POST /questions` for cited answers.

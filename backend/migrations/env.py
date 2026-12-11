@@ -1,12 +1,12 @@
 from logging.config import fileConfig
-import os
 from alembic import context
 from sqlalchemy import engine_from_config, pool
-from app.db import Base, DEFAULT_DB_URL
+from app.config import database_url
+from app.db import Base
 import app.models  # register models
 
 config = context.config
-config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL", DEFAULT_DB_URL))
+config.set_main_option("sqlalchemy.url", database_url())
 target_metadata = Base.metadata
 
 def run_migrations_offline():
