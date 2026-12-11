@@ -36,6 +36,26 @@ class DocumentOut(BaseModel):
     classification: ClassificationOut | None = None
 
 
+class ExcerptSegment(BaseModel):
+    text: str
+    match: bool
+
+
+class SearchHitOut(BaseModel):
+    chunk_id: int
+    document_id: UUID
+    filename: str
+    page_number: int
+    score: float
+    excerpt: list[ExcerptSegment]
+
+
+class SearchOut(BaseModel):
+    query: str
+    mode: str
+    results: list[SearchHitOut]
+
+
 class DocumentPageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     page_number: int

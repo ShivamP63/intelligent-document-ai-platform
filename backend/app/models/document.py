@@ -27,6 +27,11 @@ class Document(Base):
         order_by="ClassificationResult.created_at.desc()", lazy="selectin",
     )
 
+    chunks: Mapped[list["DocumentChunk"]] = relationship(  # noqa: F821
+        back_populates="document", cascade="all, delete-orphan", passive_deletes=True,
+        order_by="DocumentChunk.chunk_index",
+    )
+
     @property
     def classification(self):
         """The most recent classification, if the document has been classified."""
