@@ -13,10 +13,13 @@ Browser ──HTTPS──▶ Vercel (React build, /api/* rewrite)
                ├─ app/api/auth.py        register, sign-in, JWT verification, sign-in throttle
                ├─ app/api/documents.py   upload, list, metadata, pages (owner-scoped)
                ├─ app/processing/pdf.py  pypdf extraction and limits
+               ├─ app/ml/                text cleaning, classifier, model files and card
+               ├─ app/api/models.py      model card for the UI
                └─ app/api/health.py      version + database check
                      │
                      ▼
-              PostgreSQL 16: users, documents, document_pages
+              PostgreSQL 16: users, documents, document_pages,
+                           model_versions, classification_results
               Docker volume: original PDFs (/storage/uploads)
 ```
 
@@ -27,16 +30,21 @@ Browser ──HTTPS──▶ Vercel (React build, /api/* rewrite)
 - **Configuration** comes from environment variables (`app/config.py`). Missing or weak
   `JWT_SECRET` stops startup. API docs are disabled when `APP_ENV=production`.
 - **Sign-in throttling** is in memory, keyed by email, which is sufficient for one process.
+- **Classification** runs in the upload request after extraction (milliseconds; the model loads
+  once per process). A classifier failure is logged and the upload still succeeds without a
+  result; `POST /documents/{id}/classify` can run it again. Each result records the model version,
+  confidence, per-class scores and the similarity used for the "not recognised" check, and
+  earlier results are kept.
+- **The model is data, not code**: weights are JSON, checked against the SHA-256 in the model
+  card before loading. Training (`backend/training/`) runs offline; the server never trains.
 
 ## Planned growth (see roadmap)
 
-1. **Classification:** a TF-IDF + logistic-regression baseline trained on a licensed public
-   dataset, versioned and evaluated on a held-out split; predictions stored per document.
-2. **Semantic search:** page-linked chunks with embeddings in PostgreSQL via `pgvector`,
+1. **Semantic search:** page-linked chunks with embeddings in PostgreSQL via `pgvector`,
    on the same database server (no extra infrastructure).
-3. **Question answering:** retrieval over a user's own chunks, an LLM API for generation,
+2. **Question answering:** retrieval over a user's own chunks, an LLM API for generation,
    and answers that cite document pages.
-4. **Reliability:** background processing with visible job state and retries.
+3. **Reliability:** background processing with visible job state and retries.
 
 The host has 2 GB of RAM shared with another API, so models must stay small (scikit-learn,
 ONNX-sized embedding models or a pay-per-use embedding API), not PyTorch-scale.
