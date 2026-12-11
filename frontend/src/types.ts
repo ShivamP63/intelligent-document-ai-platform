@@ -81,4 +81,6 @@ export type SearchHit = {
   excerpt: ExcerptSegment[];
 };
 
-export type SearchResponse = { query: string; mode: string; match: 'all' | 'any'; results: SearchHit[] };
+export type SearchMode = 'keyword' | 'semantic' | 'hybrid';
+
+export type SearchResponse = { query: string; mode: SearchMode; match: 'all' | 'any' | null; results: SearchHit[] };
