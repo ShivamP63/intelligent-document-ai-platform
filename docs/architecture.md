@@ -67,14 +67,26 @@ Browser ──HTTPS──▶ Vercel (React build, /api/* rewrite)
   thread. Queries take about 10 ms to embed.
 - **Hybrid search** merges keyword (any word) and semantic results by reciprocal rank fusion. It is in
   the API but not the UI, because it scored below semantic search alone (backend/evaluation).
+- **Question answering** (`app/answers/`, `POST /api/questions`) retrieves the five pages closest in
+  meaning (best chunk per page, the user's own documents only) and sends those passages, numbered and
+  labelled with file and page, to the answer model with instructions to use only them, cite them as
+  `[n]`, and reply `NOT_FOUND` if they lack the answer. The answer comes back as plain text; citations to
+  passages that were not sent are removed, and an answer left with no valid citation is not shown.
+  Questions whose closest passage scores below a low similarity cut-off are declined before any model
+  call. The model is behind `AnswerModel` (`app/answers/provider.py`); the one configured is
+  `openai/gpt-oss-120b` on Groq's free plan through its OpenAI-compatible API, with low reasoning effort
+  to save tokens. When no key is set, Groq answers 429 (the API then rests it for the time it asks), it
+  fails, or its answer is uncited, the API quotes the closest sentences instead (local embeddings, no
+  external call), and says why. There is deliberately no automatic switch to a paid model. Document
+  text is untrusted, so the prompt treats passages as data and the UI never renders answers as HTML.
+  Each question adds a row to `question_usage` (outcome, model, prompt version, tokens, latency;
+  no question or answer text) that also enforces a daily limit per user.
 - **The model is data, not code**: weights are JSON, checked against the SHA-256 in the model
   card before loading. Training (`backend/training/`) runs offline; the server never trains.
 
 ## Planned growth (see roadmap)
 
-1. **Question answering:** retrieval over a user's own chunks, an LLM API for generation,
-   and answers that cite document pages.
-2. **Reliability:** background processing with visible job state and retries (done early, in M3).
+1. **Reliability:** background processing with visible job state and retries (done early, in M3).
 
 The host has 2 GB of RAM shared with another API, so models must stay small (scikit-learn,
 ONNX-sized embedding models or a pay-per-use embedding API), not PyTorch-scale.

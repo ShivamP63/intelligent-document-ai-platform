@@ -21,5 +21,12 @@ Releases are tagged only when their definition of done is met.
     same set: semantic hit@5 0.925 against 0.700 for keyword search; hybrid 0.850.
 - [ ] **M4: Question answering with citations.** Retrieval-augmented answers that cite pages,
   with a small evaluation set for retrieval success and citation correctness.
+  - [x] `POST /api/questions`: semantic retrieval, an answer model behind a provider interface (Groq free
+    plan, `openai/gpt-oss-120b`), checked page citations, explicit "not in your documents", a quoted-sentence
+    fallback with no paid model, a daily limit per user, and an Ask panel with clickable citations.
+  - [x] Evaluation: the 40 retrieval questions with expected facts, plus 14 questions the corpus cannot
+    answer; scored for the quoted fallback.
+  - [ ] Score the Groq model on the same set (needs a Groq API key).
+  - [ ] Deploy, with the key on the host.
 - [ ] **M5: Pipeline reliability.** Background processing, retries, visible job state.
 - [ ] **M6: Advanced ML.** Model comparison and experiment tracking.

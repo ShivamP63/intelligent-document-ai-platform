@@ -2,7 +2,8 @@
 
 A fixed set of questions with known answer pages, used to score every retrieval method this project
 adds: keyword, semantic and hybrid search now, then the pages that M4's answers cite.
-Using the same questions each time is what makes the methods comparable.
+Using the same questions each time is what makes the methods comparable. Cited answers are scored on
+the same corpus and questions in [answers/](answers/README.md).
 
 ## The set
 
