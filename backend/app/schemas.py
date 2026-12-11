@@ -24,6 +24,16 @@ class ClassificationOut(BaseModel):
         return self.confidence < LOW_CONFIDENCE_BELOW
 
 
+class ProcessingOut(BaseModel):
+    """A document's latest background processing job. Internal error details are not included."""
+    model_config = ConfigDict(from_attributes=True)
+    status: str  # queued, running, succeeded or failed
+    attempts: int
+    max_attempts: int
+    created_at: datetime
+    finished_at: datetime | None = None
+
+
 class DocumentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
@@ -34,6 +44,7 @@ class DocumentOut(BaseModel):
     status: str
     created_at: datetime
     classification: ClassificationOut | None = None
+    processing: ProcessingOut | None = None
 
 
 class ExcerptSegment(BaseModel):

@@ -33,9 +33,19 @@ def client(tmp_path):
     app.dependency_overrides[get_storage_dir] = lambda: tmp_path / "uploads"
     login_throttle.reset()
     with TestClient(app) as test_client:
+        test_client.engine = engine  # for run_jobs
         yield test_client
     app.dependency_overrides.clear()
     engine.dispose()
+
+
+def run_jobs(client) -> int:
+    """Run every due background job now, as the API's worker would; returns how many ran."""
+    from app.jobs.queue import process_next
+    ran = 0
+    while process_next(client.engine):
+        ran += 1
+    return ran
 
 
 _user_numbers = count(1)
@@ -105,6 +115,7 @@ def pg_client(postgres_url, tmp_path):
     app.dependency_overrides[get_storage_dir] = lambda: tmp_path / "uploads"
     login_throttle.reset()
     with TestClient(app) as test_client:
+        test_client.engine = engine  # for run_jobs
         yield test_client
     app.dependency_overrides.clear()
     engine.dispose()

@@ -2,6 +2,7 @@
 from io import BytesIO
 from reportlab.pdfgen import canvas
 from app.search.keyword import START, STOP, segments
+from conftest import run_jobs
 
 
 def pdf(pages: list[list[str]]) -> bytes:
@@ -25,6 +26,7 @@ FISH = pdf([["Fishery closure notice for the Gulf region.", "Red snapper harvest
 def upload(client, headers, name, data):
     response = client.post("/api/documents", headers=headers, files={"file": (name, data, "application/pdf")})
     assert response.status_code == 201, response.text
+    assert run_jobs(client) == 1  # passages are made by the background job
     return response.json()["id"]
 
 
