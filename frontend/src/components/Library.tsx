@@ -37,6 +37,9 @@ export default function Library({ documents, loading, selectedId, onSelect }: Pr
           <strong>{doc.original_filename}</strong>
           <small>{plural(doc.page_count, 'page')} · {fileSize(doc.size_bytes)}</small>
           <small className="doc-date">{uploadedAt(doc.created_at)}</small>
+          {doc.classification && <span className={`type-chip small${!doc.classification.recognised || doc.classification.low_confidence ? ' uncertain' : ''}`}>
+            {doc.classification.recognised ? doc.classification.label_name : 'Not recognised'}
+            {doc.classification.recognised && doc.classification.low_confidence && ' ?'}</span>}
         </span>
       </button>
     </li>)}</ul>

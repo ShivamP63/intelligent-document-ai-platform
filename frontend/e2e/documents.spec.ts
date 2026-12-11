@@ -39,6 +39,16 @@ test('an account can upload, reopen, and read its PDF after signing in again', a
 
   await expect(page.getByText(email)).toBeVisible();
 
+  // The smoke PDF is too short to classify; the app says so instead of guessing.
+  await page.getByRole('button', { name: 'Classify document' }).click();
+  await expect(page.getByRole('alert')).toContainText('too little text to classify');
+  await page.getByRole('button', { name: 'How this works' }).click();
+  const card = page.getByRole('dialog', { name: 'Document type classifier' });
+  await expect(card.getByText('Macro F1', { exact: true })).toBeVisible();
+  await expect(card.getByRole('table').first()).toContainText('Presidential document');
+  await card.getByRole('button', { name: 'Close' }).click();
+  await expect(card).toBeHidden();
+
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await page.getByRole('group', { name: 'Confirm delete' }).getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('status')).toContainText('Deleted ' + filename);
