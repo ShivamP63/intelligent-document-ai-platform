@@ -1,20 +1,21 @@
 import { useCallback, useState } from 'react';
 import { isHostedDemo } from './api/demo';
+import { TOKEN_KEY } from './api/request';
 import AuthScreen from './AuthScreen';
 import Workspace from './Workspace';
 
 export default function App() {
-  const [token, setToken] = useState(() => localStorage.getItem('docai_token') ?? '');
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) ?? '');
   const [sessionMessage, setSessionMessage] = useState('');
 
   const endSession = useCallback((reason = '') => {
-    localStorage.removeItem('docai_token');
+    localStorage.removeItem(TOKEN_KEY);
     setSessionMessage(reason);
     setToken('');
   }, []);
 
   function startSession(nextToken: string) {
-    localStorage.setItem('docai_token', nextToken);
+    localStorage.setItem(TOKEN_KEY, nextToken);
     setSessionMessage('');
     setToken(nextToken);
   }

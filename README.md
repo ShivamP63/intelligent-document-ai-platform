@@ -14,7 +14,10 @@ the planned document classification, semantic search and cited question answerin
 - Upload of text PDFs up to 10 MB and 50 pages, with validation of extension, content type,
   PDF signature, encryption, page count and extracted-text size.
 - Page-by-page text extraction with `pypdf`, stored in PostgreSQL.
-- A document library and page reader; every query is scoped to the signed-in user.
+- A document library (filter by name, upload date) and a page reader (jump to page, copy a
+  page's text); every query is scoped to the signed-in user.
+- Drag-and-drop upload with checks in the browser before sending, and document deletion
+  that removes the stored file, its pages and the database record.
 - A browser-only demo mode (`VITE_DEMO_MODE=true`) that extracts text with pdf.js and keeps it
   in the browser, for running the UI without a backend.
 

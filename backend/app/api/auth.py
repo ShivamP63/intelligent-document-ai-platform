@@ -34,6 +34,11 @@ class Token(BaseModel):
     token_type: str = "bearer"
 
 
+class Account(BaseModel):
+    email: str
+    created_at: datetime
+
+
 def create_token(user_id: UUID) -> str:
     claims = {"sub": str(user_id), "exp": datetime.now(timezone.utc) + TOKEN_LIFETIME}
     return jwt.encode(claims, get_settings().jwt_secret, algorithm=JWT_ALGORITHM)
@@ -79,3 +84,8 @@ def current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
     return user
+
+
+@router.get("/me", response_model=Account)
+def me(user: User = Depends(current_user)):
+    return Account(email=user.email, created_at=user.created_at)

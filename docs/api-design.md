@@ -1,6 +1,6 @@
 # API
 
-All routes are under `/api`. Document routes need `Authorization: Bearer <token>` from
+All routes are under `/api`. Account and document routes need `Authorization: Bearer <token>` from
 register or sign-in. Errors use FastAPI's `{"detail": ...}` body.
 
 | Method | Route | Description |
@@ -8,10 +8,12 @@ register or sign-in. Errors use FastAPI's `{"detail": ...}` body.
 | GET | `/health` | `{"status","version","database"}`; 503 if the database is unavailable |
 | POST | `/auth/register` | `{email, password}` (8–128 characters) → `{access_token}`; 409 if the email exists |
 | POST | `/auth/login` | `{email, password}` → `{access_token}`; 401 on bad credentials; 429 after 5 failures in 15 minutes |
+| GET | `/auth/me` | The signed-in account: `{email, created_at}` |
 | POST | `/documents` | Multipart `file`: text PDF ≤ 10 MB and ≤ 50 pages → document metadata (201) |
 | GET | `/documents` | The signed-in user's 50 newest documents |
 | GET | `/documents/{id}` | Metadata for one of the user's documents |
 | GET | `/documents/{id}/pages` | Extracted text by page |
+| DELETE | `/documents/{id}` | Deletes the document, its pages and the stored file (204) |
 
 Upload errors: wrong extension or content type → 415; too large → 413; invalid, encrypted,
 scanned or over-long PDF → 422. Documents owned by someone else → 404. Tokens expire after

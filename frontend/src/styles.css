@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: "DM Sans", Inter, "Segoe UI", sans-serif;
+  font-family: "DM Sans Variable", "DM Sans", "Segoe UI", system-ui, sans-serif;
   color: #1d302c;
   background: #f7f8f3;
   font-synthesis: none;
@@ -88,7 +88,6 @@ h2 { font-size: 1.08rem; line-height: 1.35; letter-spacing: -.025em; }
 .doc-info strong, .document-name { overflow-wrap: anywhere; }
 .doc-info strong { font-size: .91rem; }
 .doc-info small, .reader-count { font-size: .75rem; }
-.doc-info small:last-child { text-transform: lowercase; }
 .reader-content { padding: 22px clamp(16px,3vw,40px) 28px; }
 .document-name { font-family: var(--display); font-size: clamp(1.45rem,2.3vw,2.15rem); font-weight: 400; }
 .reader-empty { min-height: 265px; display: grid; align-content: center; justify-items: center; text-align: center; padding: 30px; }
@@ -101,9 +100,48 @@ h2 { font-size: 1.08rem; line-height: 1.35; letter-spacing: -.025em; }
 .page { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; }
 .page h4 { font-size: .75rem; letter-spacing: .045em; text-transform: uppercase; color: var(--muted); }
 .page pre { font: 400 1rem/1.75 var(--display); white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0 0; }
-.feedback, .local-note { margin: 15px 0; padding: 11px 14px; border: 1px solid; border-radius: 7px; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.local-note { margin: 15px 0; padding: 11px 14px; border: 1px solid; border-radius: 7px; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
 .success, .local-note { color: #244e3c; background: #edf3e7; border-color: #cadac8; }
 .error { color: #76352e; background: #fff1eb; border-color: #e6c6ba; }
+/* ---- added: account, feedback, filters, reader tools, loading states ---- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.account { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.account-email { color: var(--muted); font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch; }
+.demo-badge { font-size: .78rem; font-weight: 600; color: var(--green); background: #e9f0e2; border: 1px solid #c5d8c5; border-radius: 999px; padding: 5px 11px; }
+.feedback { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 15px 0; padding: 11px 8px 11px 14px; border: 1px solid; border-radius: 7px; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.dismiss { flex: none; width: 28px; height: 28px; margin-top: -3px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: 400 1.25rem/1 Arial, sans-serif; opacity: .7; }
+.dismiss:hover { opacity: 1; background: rgb(0 0 0 / .05); }
+.upload-panel { transition: background-color .15s, border-color .15s, box-shadow .15s; }
+.upload-panel.dragging { background: #dfe9d3; border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.primary { position: relative; }
+.spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.library-panel { position: sticky; top: 16px; }
+.library-filter { padding: 10px 10px 0; }
+.library-filter input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid #c5d1c6; border-radius: 7px; background: #fff; color: var(--ink); font-size: .88rem; }
+.doc-list { max-height: min(62vh, 640px); overflow-y: auto; }
+.doc-date { color: #6b7b72; }
+.doc-skeleton { display: grid; gap: 7px; padding: 14px 12px; }
+.doc-skeleton span, .page-skeleton span { display: block; height: 11px; border-radius: 4px; background: linear-gradient(90deg, #edf1e8 25%, #f6f8f2 50%, #edf1e8 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite; }
+.doc-skeleton span:last-child { width: 55%; }
+.page-skeleton { display: grid; gap: 12px; margin-top: 26px; }
+.page-skeleton span:nth-child(2) { width: 92%; } .page-skeleton span:nth-child(3) { width: 70%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.reader-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.reader-header > div:first-child { min-width: 0; flex: 1 1 260px; }
+.document-meta { margin-top: 6px; color: var(--muted); font-size: .84rem; }
+.quiet-button.danger { color: #8a3a2f; border-color: #e3c7bd; }
+.quiet-button.danger:hover { background: #fff1eb; }
+.confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .86rem; color: #76352e; background: #fff1eb; border: 1px solid #e6c6ba; border-radius: 8px; padding: 6px 6px 6px 12px; }
+.danger-solid { min-height: 34px; padding: 0 14px; border-radius: 6px; border: 0; background: #9a3b2e; color: #fff; font-weight: 600; font-size: .85rem; }
+.danger-solid:hover:enabled { background: #7d2c21; }
+.confirm .quiet-button { min-height: 34px; background: #fff; }
+.page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.text-button { border: 0; background: none; padding: 2px 4px; color: var(--green); font-size: .78rem; font-weight: 600; border-radius: 4px; }
+.text-button:hover { background: #eef2e9; }
+.page-jump select { height: 34px; padding: 0 10px; border: 1px solid #c5d1c6; border-radius: 6px; background: #fff; color: var(--ink); font-size: .82rem; }
+.page { scroll-margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .spinner, .doc-skeleton span, .page-skeleton span { animation: none; } }
 @media (min-width: 1500px) { .auth-form { width: min(100%,420px); } }
 @media (max-width: 780px) {
   .auth-layout { grid-template-columns: 1.1fr .8fr; padding: 10px; }
@@ -121,6 +159,9 @@ h2 { font-size: 1.08rem; line-height: 1.35; letter-spacing: -.025em; }
   .bar-inner { min-height: 61px; }
   .workspace { padding-top: 32px; }
   .workspace-grid { grid-template-columns: minmax(0,1fr); }
+  .library-panel { position: static; }
+  .doc-list { max-height: 260px; }
+  .account-email { display: none; }
   .upload-panel { margin-top: 24px; padding: 16px; gap: 16px; }
   .upload-form { width: 100%; }
   .upload-form .primary { padding: 0 14px; }

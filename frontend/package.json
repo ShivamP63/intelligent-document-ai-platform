@@ -9,18 +9,20 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/baskervville": "^5.3.1",
+    "pdfjs-dist": "^5.4.296",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "pdfjs-dist": "^5.4.296"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.9.0",
-    "vite": "^8.3.5",
     "@vitejs/plugin-react": "^6.0.0",
-    "@playwright/test": "^1.55.0",
     "pdf-lib": "^1.17.1",
-    "@types/node": "^22.0.0"
+    "typescript": "^5.9.0",
+    "vite": "^8.3.5"
   }
 }

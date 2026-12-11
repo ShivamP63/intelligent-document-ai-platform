@@ -67,3 +67,35 @@ def test_reject_image_only_pdf(client, auth):
 
 def test_missing_document_returns_404(client, auth):
     assert client.get(f"/api/documents/{uuid4()}", headers=auth).status_code == 404
+
+
+def test_delete_removes_document_pages_and_file(client, auth, tmp_path):
+    doc_id = upload(client, auth).json()["id"]
+    stored = list((tmp_path / "uploads").iterdir())
+    assert len(stored) == 1
+    assert client.delete(f"/api/documents/{doc_id}", headers=auth).status_code == 204
+    assert client.get(f"/api/documents/{doc_id}", headers=auth).status_code == 404
+    assert client.get(f"/api/documents/{doc_id}/pages", headers=auth).status_code == 404
+    assert client.get("/api/documents", headers=auth).json() == []
+    assert not stored[0].exists()
+
+
+def test_users_cannot_delete_each_others_documents(client, register):
+    _, alice = register()
+    _, bob = register()
+    doc_id = upload(client, alice).json()["id"]
+    assert client.delete(f"/api/documents/{doc_id}", headers=bob).status_code == 404
+    assert client.get(f"/api/documents/{doc_id}", headers=alice).status_code == 200
+
+
+def test_pages_come_back_in_order(client, auth):
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer)
+    for n in range(1, 4):
+        pdf.drawString(80, 730, f"This is page number {n}")
+        pdf.showPage()
+    pdf.save()
+    doc_id = upload(client, auth, "three.pdf", buffer.getvalue()).json()["id"]
+    pages = client.get(f"/api/documents/{doc_id}/pages", headers=auth).json()
+    assert [p["page_number"] for p in pages] == [1, 2, 3]
+    assert "page number 3" in pages[2]["extracted_text"]
