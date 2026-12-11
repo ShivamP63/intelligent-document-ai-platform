@@ -11,19 +11,40 @@ type Props = {
   /** Absent in the browser-only demo, which has no classifier. */
   onClassify?: (doc: DocumentSummary) => Promise<void>;
   onShowModel?: () => void;
+  /** A page to scroll to once this document's pages have loaded (from a search result). */
+  focusPage?: { page: number; at: number } | null;
 };
 
 // Pages are stored with the id they belong to, so a slow response for one document can
 // never be shown under another, and the reader never shows a stale page list.
 type Loaded = { id: string; pages: DocumentPage[] } | { id: string; error: string };
 
-export default function Reader({ document: doc, onDelete, onError, onClassify, onShowModel }: Props) {
+export default function Reader({ document: doc, onDelete, onError, onClassify, onShowModel, focusPage }: Props) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copied, setCopied] = useState(0);
   const [classifying, setClassifying] = useState(false);
   const content = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+
+  // Scroll to a page. The reader may be its own scroll box (if styled so) or part of the window;
+  // scroll whichever one actually scrolls, rather than scrollIntoView, which moves both.
+  function showPage(number: number) {
+    const box = content.current;
+    const target = box?.querySelector<HTMLElement>(`#page-${number}`);
+    if (!box || !target) return;
+    if (box.scrollHeight > box.clientHeight + 1) {
+      const top = box.scrollTop + target.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+      box.scrollTo?.({ top, behavior: 'smooth' });
+      const rect = panel.current?.getBoundingClientRect();
+      if (rect && (rect.top < 0 || rect.top > window.innerHeight * 0.4)) {
+        window.scrollTo?.({ top: window.scrollY + rect.top - 16, behavior: 'smooth' });
+      }
+    } else {
+      window.scrollTo?.({ top: window.scrollY + target.getBoundingClientRect().top - 16, behavior: 'smooth' });
+    }
+  }
   const id = doc?.id ?? '';
 
   useEffect(() => {
@@ -40,6 +61,16 @@ export default function Reader({ document: doc, onDelete, onError, onClassify, o
       });
     return () => controller.abort();
   }, [id, onError]);
+
+  const pagesReady = loaded?.id === id && 'pages' in loaded;
+  const [highlighted, setHighlighted] = useState(0);
+  useEffect(() => {
+    if (!focusPage || !pagesReady) return;
+    showPage(focusPage.page);
+    setHighlighted(focusPage.page);
+    const timer = setTimeout(() => setHighlighted(0), 2500);
+    return () => clearTimeout(timer);
+  }, [focusPage, pagesReady]);
 
   useEffect(() => {
     if (!copied) return;
@@ -80,13 +111,13 @@ export default function Reader({ document: doc, onDelete, onError, onClassify, o
     }
   }
 
-  return <section className="reader-panel" aria-labelledby="reader-title">
+  return <section className="reader-panel" aria-labelledby="reader-title" ref={panel}>
     <div className="panel-head">
       <h2 id="reader-title">Extracted pages</h2>
       {pages.length > 1 && <label className="page-jump">
         <span className="visually-hidden">Go to page</span>
         <select value="" onChange={event => {
-          window.document.getElementById(`page-${event.target.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showPage(Number(event.target.value));
         }}>
           <option value="" disabled>Go to page…</option>
           {pages.map(p => <option key={p.page_number} value={p.page_number}>Page {p.page_number}</option>)}
@@ -110,7 +141,7 @@ export default function Reader({ document: doc, onDelete, onError, onClassify, o
       {onClassify && <DocumentType doc={doc} classifying={classifying} onClassify={classify} onShowModel={onShowModel} />}
       {!current && <div className="page-skeleton" aria-label="Loading pages"><span /><span /><span /></div>}
       {current && 'error' in current && <p className="panel-note">The pages could not be loaded. {current.error}</p>}
-      {pages.map(page => <article className="page" id={`page-${page.page_number}`} key={page.page_number}>
+      {pages.map(page => <article className={`page${highlighted === page.page_number ? ' focused' : ''}`} id={`page-${page.page_number}`} key={page.page_number}>
         <div className="page-head">
           <h4>Page {page.page_number}</h4>
           {page.extracted_text && <button type="button" className="text-button" onClick={() => copy(page)}

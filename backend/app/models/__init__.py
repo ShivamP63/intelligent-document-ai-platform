@@ -1,4 +1,5 @@
+from app.models.chunk import DocumentChunk
 from app.models.classification import ClassificationResult, ModelVersion
 from app.models.document import Document, DocumentPage
 from app.models.user import User
-__all__ = ["ClassificationResult", "Document", "DocumentPage", "ModelVersion", "User"]
+__all__ = ["ClassificationResult", "Document", "DocumentChunk", "DocumentPage", "ModelVersion", "User"]

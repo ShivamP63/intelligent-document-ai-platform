@@ -2,3 +2,4 @@
 *.sh text eol=lf
 *.yml text eol=lf
 backend/training/data/** text eol=lf
+backend/evaluation/retrieval/** text eol=lf

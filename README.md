@@ -20,6 +20,10 @@ with a trained and evaluated model. Semantic search and cited question answering
   that removes the stored file, its pages and the database record.
 - Document-type classification on upload, with confidence, an explicit "not recognised" result
   for unfamiliar documents, re-classification, and a model card in the app (see below).
+- Keyword search inside your documents (PostgreSQL full-text search): one result per page with
+  a highlighted excerpt, opening the document at that page. It asks for every word first and,
+  if no page has them all, shows the pages with the most of them and says so. Scored on a fixed
+  set of questions with known answer pages (see [backend/evaluation](backend/evaluation/README.md)).
 - A browser-only demo mode (`VITE_DEMO_MODE=true`) that extracts text with pdf.js and keeps it
   in the browser, for running the UI without a backend.
 
@@ -77,7 +81,8 @@ a single shared EC2 host. Details, costs and runbooks are in [deploy/README.md](
 | Machine learning | scikit-learn (TF-IDF, logistic regression), NumPy |
 | Frontend | React 19, TypeScript, Vite |
 | Data | PostgreSQL 16 |
-| Tests | pytest (API, auth, validation, isolation, classifier), Alembic up/down on PostgreSQL, Playwright end-to-end |
+| Search | PostgreSQL full-text search over page-linked chunks (semantic search is next) |
+| Tests | pytest (API, auth, validation, isolation, classifier; search and data migrations on real PostgreSQL), Alembic up/down, Playwright end-to-end, retrieval evaluation |
 | Delivery | Docker Compose, GitHub Actions, AWS EC2 + Systems Manager, GitHub OIDC, Caddy, Vercel |
 
 ## Run it locally
@@ -134,7 +139,8 @@ frontend from `main`.
 ## Repository layout
 
 ```text
-backend/    FastAPI app (app/), Alembic migrations, pytest suite
+backend/    FastAPI app (app/), Alembic migrations, pytest suite, classifier training (training/),
+            retrieval evaluation (evaluation/)
 frontend/   React + TypeScript app, Playwright tests, Vercel and nginx config
 deploy/     Production compose file, host deploy/backup/setup scripts, operations guide
 docs/       Architecture, API design, roadmap and progress log

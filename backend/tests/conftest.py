@@ -55,3 +55,66 @@ def register(client):
 @pytest.fixture
 def auth(register) -> dict[str, str]:
     return register()[1]
+
+
+# ---- PostgreSQL ----------------------------------------------------------------------------
+# Features that rely on PostgreSQL (full-text search, later pgvector) are tested against a real
+# PostgreSQL database migrated with Alembic, never SQLite. Set TEST_POSTGRES_URL to an empty
+# database you can wipe; CI does this in the postgres job. Without it these tests are skipped
+# and pytest reports them as skipped.
+from pathlib import Path  # noqa: E402
+
+from sqlalchemy import text  # noqa: E402
+
+BACKEND = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="session")
+def postgres_url():
+    url = os.getenv("TEST_POSTGRES_URL")
+    if not url:
+        pytest.skip("TEST_POSTGRES_URL is not set; PostgreSQL tests need a real database")
+    from alembic import command
+    from alembic.config import Config
+
+    previous = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url
+    try:
+        config = Config(str(BACKEND / "alembic.ini"))
+        config.set_main_option("script_location", str(BACKEND / "migrations"))
+        command.upgrade(config, "head")
+    finally:
+        if previous is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = previous
+    return url
+
+
+@pytest.fixture
+def pg_client(postgres_url, tmp_path):
+    engine = create_engine(postgres_url)
+    with engine.begin() as connection:
+        connection.execute(text("TRUNCATE users, documents, model_versions RESTART IDENTITY CASCADE"))
+
+    def override_db():
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_db
+    app.dependency_overrides[get_storage_dir] = lambda: tmp_path / "uploads"
+    login_throttle.reset()
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+    engine.dispose()
+
+
+@pytest.fixture
+def pg_register(pg_client):
+    def _register(email: str | None = None) -> tuple[str, dict[str, str]]:
+        email = email or f"user{next(_user_numbers)}@example.com"
+        response = pg_client.post("/api/auth/register", json={"email": email, "password": PASSWORD})
+        assert response.status_code == 201, response.text
+        return email, {"Authorization": f"Bearer {response.json()['access_token']}"}
+    return _register

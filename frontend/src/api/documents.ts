@@ -1,6 +1,6 @@
 // One place that decides between the real API and the browser-only demo, so components
 // never need to know which one is in use.
-import type { Account, Classification, DocumentPage, DocumentSummary, ModelCard } from '../types';
+import type { Account, Classification, DocumentPage, DocumentSummary, ModelCard, SearchResponse } from '../types';
 import { deleteDemoDocument, getDemoDocuments, getDemoPages, isHostedDemo, uploadDemoDocument } from './demo';
 import { requestJson } from './request';
 
@@ -34,4 +34,9 @@ export function classifyDocument(id: string): Promise<Classification> {
 
 export function getModelCard(signal?: AbortSignal): Promise<ModelCard> {
   return requestJson('/api/models/document-type', { signal });
+}
+
+export function searchDocuments(query: string, match: 'all' | 'any', signal?: AbortSignal): Promise<SearchResponse> {
+  const params = new URLSearchParams({ q: query, match });
+  return requestJson(`/api/documents/search?${params}`, { signal });
 }

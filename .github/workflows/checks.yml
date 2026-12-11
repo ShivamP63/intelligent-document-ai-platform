@@ -53,11 +53,16 @@ jobs:
           import os
           from sqlalchemy import create_engine, inspect
           tables = set(inspect(create_engine(os.environ['DATABASE_URL'])).get_table_names())
-          assert {'users', 'documents', 'document_pages', 'model_versions', 'classification_results', 'alembic_version'} <= tables, tables
+          assert {'users', 'documents', 'document_pages', 'model_versions', 'classification_results', 'document_chunks', 'alembic_version'} <= tables, tables
           print('PostgreSQL migration passed:', sorted(tables))
           PY
           alembic downgrade base
           alembic upgrade head
+      - name: Run the full test suite, including PostgreSQL-only tests (search, data migrations)
+        working-directory: backend
+        env:
+          TEST_POSTGRES_URL: ${{ env.DATABASE_URL }}
+        run: pytest -q -rs
 
   frontend-build:
     runs-on: ubuntu-latest

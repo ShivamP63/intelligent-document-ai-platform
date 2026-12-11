@@ -49,6 +49,20 @@ test('an account can upload, reopen, and read its PDF after signing in again', a
   await card.getByRole('button', { name: 'Close' }).click();
   await expect(card).toBeHidden();
 
+  // Search inside documents: an exact match first, then a question with words the page lacks.
+  const search = page.getByRole('search');
+  await search.getByLabel('Search inside your documents').fill('selectable text');
+  await search.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByText('1 page matches every word.')).toBeVisible();
+  const hit = page.locator('.hit-button').first();
+  await expect(hit).toContainText(filename + ' · Page 1');
+  await expect(hit.locator('mark')).toHaveText(['selectable', 'text']);
+  await search.getByLabel('Search inside your documents').fill('which pages have selectable images');
+  await search.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByText('No page contains every word')).toBeVisible();
+  await hit.click();
+  await expect(page.locator('.page.focused')).toContainText('Portfolio browser smoke');
+
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await page.getByRole('group', { name: 'Confirm delete' }).getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('status')).toContainText('Deleted ' + filename);
