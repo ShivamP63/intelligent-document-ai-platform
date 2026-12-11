@@ -1,0 +1,10 @@
+Sam Rivera
+Software developer
+Summary: developer with three years of experience building web applications with Python, TypeScript and
+PostgreSQL. Comfortable owning features from design to deployment and writing tests that catch real bugs.
+Experience: Software developer, Brightline Retail, 2023 to present. Built an order tracking service used by
+customer support; reduced page load times by caching product data; mentored two interns.
+Junior developer, Harbor Analytics, 2021 to 2023. Maintained reporting pipelines and wrote internal tools.
+Education: Bachelor of Science in Computer Science.
+Skills: Python, FastAPI, React, TypeScript, SQL, Docker, Git, automated testing, code review.
+Interests: cycling, community coding workshops and board games.
