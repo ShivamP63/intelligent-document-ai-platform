@@ -13,7 +13,8 @@ Releases are tagged only when their definition of done is met.
   source excerpts.
   - [x] Page-linked chunks (never crossing a page), keyword search with highlighted excerpts,
     and a retrieval evaluation set with known answer pages, scored for keyword search.
-  - [ ] Background processing for uploads (brought forward from M5, so embedding never slows uploads).
+  - [x] Background processing for uploads (brought forward from M5, so embedding never slows uploads):
+    a PostgreSQL job queue with retries, stale-job recovery and visible job state.
   - [ ] pgvector on the existing PostgreSQL container (needs approval: shared with the Java project).
   - [ ] Local embeddings (BGE-small, ONNX Runtime), semantic and hybrid search, scored on the same set.
 - [ ] **M4: Question answering with citations.** Retrieval-augmented answers that cite pages,

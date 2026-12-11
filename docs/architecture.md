@@ -15,26 +15,37 @@ Browser ──HTTPS──▶ Vercel (React build, /api/* rewrite)
                ├─ app/processing/pdf.py  pypdf extraction and limits
                ├─ app/processing/chunking.py  page-linked passages for search and citations
                ├─ app/search/keyword.py  PostgreSQL full-text search with excerpts
+               ├─ app/jobs/              job queue (PostgreSQL) and the worker thread
                ├─ app/ml/                text cleaning, classifier, model files and card
                ├─ app/api/models.py      model card for the UI
                └─ app/api/health.py      version + database check
                      │
                      ▼
               PostgreSQL 16: users, documents, document_pages, document_chunks,
-                           model_versions, classification_results
+                           processing_jobs, model_versions, classification_results
               Docker volume: original PDFs (/storage/uploads)
 ```
 
-- **Processing is synchronous**: the upload request extracts the text and stores pages in one
-  transaction. If saving fails, the stored file is removed. Background jobs are milestone 5.
+- **Upload, then background processing.** The upload request validates the PDF, extracts its text
+  (milliseconds) and stores the pages, so a scanned or broken PDF is rejected at once with a clear
+  message and the text is readable immediately. It also queues a job in the same transaction. If
+  saving fails, the stored file is removed.
+- **The job queue is a PostgreSQL table** (`processing_jobs`), so there is no extra service and jobs
+  survive restarts. A worker thread in the API process claims the oldest due job with
+  `SELECT ... FOR UPDATE SKIP LOCKED` (several workers never take the same job), then runs its steps
+  (split into passages, classify; embeddings next) in one transaction together with marking it
+  succeeded, so a failure leaves no partial results. Failures are retried after 15 s and 30 s, then the
+  job is marked failed; users see the state and can try again, and the error is kept for operators
+  only. A job left running by a stopped process is requeued after 10 minutes. Uploads wake the
+  worker so jobs start at once. The worker can later move to its own container unchanged.
 - **Authorization** is enforced in every query (`Document.owner_id == current user`); another
   user's document returns 404, not 403, so its existence is not revealed.
 - **Configuration** comes from environment variables (`app/config.py`). Missing or weak
   `JWT_SECRET` stops startup. API docs are disabled when `APP_ENV=production`.
 - **Sign-in throttling** is in memory, keyed by email, which is sufficient for one process.
-- **Classification** runs in the upload request after extraction (milliseconds; the model loads
-  once per process). A classifier failure is logged and the upload still succeeds without a
-  result; `POST /documents/{id}/classify` can run it again. Each result records the model version,
+- **Classification** runs in the background job (the model loads once per process). A failure
+  is retried like any job step and never affects the upload; `POST /documents/{id}/classify` can
+  also run it directly. Each result records the model version,
   confidence, per-class scores and the similarity used for the "not recognised" check, and
   earlier results are kept.
 - **Chunks are the unit of retrieval**: each page is split into passages of about 180 words with a

@@ -16,13 +16,16 @@ register or sign-in. Errors use FastAPI's `{"detail": ...}` body.
 | POST | `/documents/{id}/classify` | Classify again with the current model → `{label, label_name, confidence, low_confidence, recognised, scores, model_version, created_at}`; 422 if the document has too little text |
 | GET | `/documents/search?q=&match=all\|any&limit=&document_id=` | Keyword search over the user's documents, one result per page: `{query, mode, match, results: [{chunk_id, document_id, filename, page_number, score, excerpt: [{text, match}]}]}`. `all` (default) uses web-search syntax (`"phrase"`, `OR`, `-word`) and needs every word; `any` needs one and ranks by how well they match. 422 if the query has only common words |
 | GET | `/models/document-type` | The served model's card: data, settings and test metrics |
+| POST | `/documents/{id}/process` | Queue the document's background processing again (after a failure, or to use newer models) → `{status, attempts, max_attempts, created_at, finished_at}` (202); 409 while a job is queued or running |
 | DELETE | `/documents/{id}` | Deletes the document, its pages and the stored file (204) |
 
 Upload errors: wrong extension or content type → 415; too large → 413; invalid, encrypted,
 scanned or over-long PDF → 422. Documents owned by someone else → 404. Tokens expire after
 12 hours.
 
-Document responses include `classification` (the latest result, or `null`). Uploads are
-classified automatically; a classifier failure leaves `classification` empty without failing the upload.
+Document responses include `classification` (the latest result, or `null`) and `processing`, the
+latest background job: `status` is `queued`, `running`, `succeeded` or `failed`, with `attempts` and
+`max_attempts`. An upload returns with the pages already extracted and `processing.status` `queued`;
+search passages and the classification appear when the job succeeds. Error details are not returned.
 
 Planned: keyword and semantic search, and `POST /questions` for cited answers.
