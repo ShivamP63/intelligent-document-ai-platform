@@ -1,0 +1,10 @@
+Invoice 1042
+Bill to: Example Bakery, 12 Market Street, Springfield
+Invoice date: November 30. Due date: December 30.
+Consulting services for November: 12 hours at 95.00 per hour, 1,140.00.
+Website maintenance and hosting for the month of November, included.
+Subtotal 1,140.00. Sales tax 91.20. Total due 1,231.20.
+Payment terms: net 30 days. Please pay by bank transfer to the account shown below and include the
+invoice number as the payment reference. Late payments may be charged interest at the rate agreed in
+our service contract. Thank you for your business. Questions about this invoice can be sent to the
+billing team by email or by phone during office hours.

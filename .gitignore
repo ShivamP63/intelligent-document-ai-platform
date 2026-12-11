@@ -22,3 +22,6 @@ ml/models/*.joblib
 ml/models/*.pkl
 *.egg-info/
 frontend/test-results/
+
+# Training data cache (rebuilt by training/fetch_dataset.py)
+backend/training/.cache/

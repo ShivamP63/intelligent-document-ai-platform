@@ -9,8 +9,10 @@ from app.api.auth import current_user
 from app.config import get_settings
 from app.db import get_db
 from app.models import Document, DocumentPage, User
+from app.ml.classifier import NotEnoughText
+from app.ml.records import classify_document, ensure_model_version
 from app.processing.pdf import extract_pages
-from app.schemas import DocumentOut, DocumentPageOut
+from app.schemas import ClassificationOut, DocumentOut, DocumentPageOut
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 log = logging.getLogger(__name__)
@@ -48,6 +50,10 @@ def upload_document(
     if not data.startswith(b"%PDF-"):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid PDF signature")
     pages = extract_pages(data)
+    try:
+        ensure_model_version(db)
+    except Exception:  # classification is optional; never block an upload on it
+        log.exception("Recording the model version failed")
 
     stored_filename = f"{uuid4().hex}.pdf"
     storage_dir.mkdir(parents=True, exist_ok=True)
@@ -64,6 +70,12 @@ def upload_document(
             status="PROCESSED",
         )
         document.pages = [DocumentPage(page_number=n, extracted_text=text) for n, text in enumerate(pages, start=1)]
+        try:
+            classify_document(db, document, "\n".join(pages))
+        except NotEnoughText:
+            pass
+        except Exception:
+            log.exception("Classifying an uploaded document failed")
         db.add(document)
         db.commit()
         db.refresh(document)
@@ -89,6 +101,20 @@ def get_document(document_id: UUID, db: Session = Depends(get_db), user: User = 
 @router.get("/{document_id}/pages", response_model=list[DocumentPageOut])
 def get_pages(document_id: UUID, db: Session = Depends(get_db), user: User = Depends(current_user)):
     return owned_document(document_id, db, user).pages
+
+
+@router.post("/{document_id}/classify", response_model=ClassificationOut)
+def classify(document_id: UUID, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """Classify (or re-classify) a document with the current model; earlier results are kept."""
+    doc = owned_document(document_id, db, user)
+    ensure_model_version(db)
+    try:
+        result = classify_document(db, doc, "\n".join(page.extracted_text for page in doc.pages))
+    except NotEnoughText as error:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)) from error
+    db.commit()
+    db.refresh(result)
+    return result
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

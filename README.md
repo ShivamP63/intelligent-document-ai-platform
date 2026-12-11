@@ -1,8 +1,8 @@
 # Intelligent Document AI Platform
 
 A Python full-stack application for uploading text-based PDFs, extracting their text page by
-page, and reading it back from a private, per-user document library. It is the foundation for
-the planned document classification, semantic search and cited question answering
+page, reading it back from a private, per-user document library, and classifying each document
+with a trained and evaluated model. Semantic search and cited question answering are next
 (see [the roadmap](docs/roadmap.md)).
 
 [Live application](https://intelligent-document-ai-demo.vercel.app/) · [Architecture](docs/architecture.md) · [API](docs/api-design.md) · [Operations](deploy/README.md)
@@ -18,10 +18,44 @@ the planned document classification, semantic search and cited question answerin
   page's text); every query is scoped to the signed-in user.
 - Drag-and-drop upload with checks in the browser before sending, and document deletion
   that removes the stored file, its pages and the database record.
+- Document-type classification on upload, with confidence, an explicit "not recognised" result
+  for unfamiliar documents, re-classification, and a model card in the app (see below).
 - A browser-only demo mode (`VITE_DEMO_MODE=true`) that extracts text with pdf.js and keeps it
   in the browser, for running the UI without a backend.
 
 Scanned or image-only PDFs are rejected; OCR is not implemented.
+
+## Document-type classifier
+
+Each upload is classified as one of four Federal Register document types (Rule, Proposed rule,
+Notice, Presidential document) by a TF-IDF and logistic-regression model trained on public-domain
+Federal Register documents. Results on 329 test documents published October to December 2025,
+after all training data:
+
+| | Macro F1 | Accuracy |
+|---|---|---|
+| Model | 0.95 | 95.1% |
+| Majority-class baseline | 0.11 | 27.4% |
+
+| Type | Precision | Recall | F1 | Test documents |
+|---|---|---|---|---|
+| Rule | 0.92 | 0.99 | 0.95 | 90 |
+| Proposed rule | 0.98 | 0.92 | 0.95 | 90 |
+| Notice | 0.98 | 0.91 | 0.94 | 90 |
+| Presidential document | 0.94 | 1.00 | 0.97 | 59 |
+
+- Publishing metadata that states the type is removed before training and prediction, and
+  training refuses to run if any survives. With it left in, the same model scores a macro F1 of
+  0.96, so the content itself carries most of the signal.
+- Documents unlike the training data are shown as **not recognised** rather than given a label
+  (0.6% of real test documents were flagged; all
+  8 of a small hand-written set of invoices, letters and similar were flagged, a sanity
+  check rather than a measured rate). Predictions under 60% confidence are marked uncertain.
+- 40 test documents run as PDFs through the upload path: 100% correct.
+
+Data, method, limitations and how to retrain: [backend/training/README.md](backend/training/README.md).
+Every figure comes from the model card `backend/app/ml/artifacts/document-type-v1.card.json`,
+written by the training script.
 
 ## Architecture
 
@@ -40,9 +74,10 @@ a single shared EC2 host. Details, costs and runbooks are in [deploy/README.md](
 | Layer | Technologies |
 |---|---|
 | Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2, Alembic, pypdf, PyJWT, pwdlib (Argon2) |
+| Machine learning | scikit-learn (TF-IDF, logistic regression), NumPy |
 | Frontend | React 19, TypeScript, Vite |
 | Data | PostgreSQL 16 |
-| Tests | pytest (API, auth, validation, isolation), Alembic up/down on PostgreSQL, Playwright end-to-end |
+| Tests | pytest (API, auth, validation, isolation, classifier), Alembic up/down on PostgreSQL, Playwright end-to-end |
 | Delivery | Docker Compose, GitHub Actions, AWS EC2 + Systems Manager, GitHub OIDC, Caddy, Vercel |
 
 ## Run it locally

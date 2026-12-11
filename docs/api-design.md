@@ -13,10 +13,15 @@ register or sign-in. Errors use FastAPI's `{"detail": ...}` body.
 | GET | `/documents` | The signed-in user's 50 newest documents |
 | GET | `/documents/{id}` | Metadata for one of the user's documents |
 | GET | `/documents/{id}/pages` | Extracted text by page |
+| POST | `/documents/{id}/classify` | Classify again with the current model → `{label, label_name, confidence, low_confidence, recognised, scores, model_version, created_at}`; 422 if the document has too little text |
+| GET | `/models/document-type` | The served model's card: data, settings and test metrics |
 | DELETE | `/documents/{id}` | Deletes the document, its pages and the stored file (204) |
 
 Upload errors: wrong extension or content type → 415; too large → 413; invalid, encrypted,
 scanned or over-long PDF → 422. Documents owned by someone else → 404. Tokens expire after
 12 hours.
 
-Planned: classification, keyword and semantic search, and `POST /questions` for cited answers.
+Document responses include `classification` (the latest result, or `null`). Uploads are
+classified automatically; a classifier failure leaves `classification` empty without failing the upload.
+
+Planned: keyword and semantic search, and `POST /questions` for cited answers.

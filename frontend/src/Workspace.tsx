@@ -3,7 +3,8 @@ import Brand from './Brand';
 import Library from './components/Library';
 import Reader from './components/Reader';
 import UploadPanel from './components/UploadPanel';
-import { deleteDocument, getAccount, listDocuments, uploadDocument } from './api/documents';
+import ModelCardDialog from './components/ModelCardDialog';
+import { classifyDocument, deleteDocument, getAccount, listDocuments, uploadDocument } from './api/documents';
 import { isHostedDemo } from './api/demo';
 import { ApiError, errorMessage, isAbort } from './api/request';
 import { plural } from './format';
@@ -18,6 +19,7 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
   const [email, setEmail] = useState('');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [showModel, setShowModel] = useState(false);
   const selected = documents.find(doc => doc.id === selectedId);
 
   const reportError = useCallback((error: unknown) => {
@@ -77,6 +79,15 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
     }
   }
 
+  async function classify(doc: DocumentSummary) {
+    try {
+      const classification = await classifyDocument(doc.id);
+      setDocuments(items => items.map(item => (item.id === doc.id ? { ...item, classification } : item)));
+    } catch (error) {
+      reportError(error);
+    }
+  }
+
   return <>
     <header className="app-bar">
       <div className="wrap bar-inner">
@@ -93,7 +104,7 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
     </header>
     <main className="wrap workspace">
       <h1>Document workspace</h1>
-      <p className="intro">Upload a PDF and read its text, page by page.</p>
+      <p className="intro">Upload a PDF to read its text page by page{isHostedDemo ? '.' : ' and see what type of document it is.'}</p>
       {isHostedDemo && <p className="local-note"><strong>Browser-only workspace.</strong> Files and extracted text stay in this browser.</p>}
       <UploadPanel uploading={uploading} onUpload={upload} onInvalid={text => setFeedback({ text, error: true })} />
       {feedback && <div className={`feedback ${feedback.error ? 'error' : 'success'}`} role={feedback.error ? 'alert' : 'status'}>
@@ -102,8 +113,10 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
       </div>}
       <div className="workspace-grid">
         <Library documents={documents} loading={loading} selectedId={selectedId} onSelect={setSelectedId} />
-        <Reader document={selected} onDelete={remove} onError={reportError} />
+        <Reader document={selected} onDelete={remove} onError={reportError}
+          onClassify={isHostedDemo ? undefined : classify} onShowModel={isHostedDemo ? undefined : () => setShowModel(true)} />
       </div>
+      {!isHostedDemo && <ModelCardDialog open={showModel} onClose={() => setShowModel(false)} />}
     </main>
   </>;
 }

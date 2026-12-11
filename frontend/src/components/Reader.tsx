@@ -8,17 +8,21 @@ type Props = {
   document: DocumentSummary | undefined;
   onDelete: (doc: DocumentSummary) => Promise<void>;
   onError: (error: unknown) => void;
+  /** Absent in the browser-only demo, which has no classifier. */
+  onClassify?: (doc: DocumentSummary) => Promise<void>;
+  onShowModel?: () => void;
 };
 
 // Pages are stored with the id they belong to, so a slow response for one document can
 // never be shown under another, and the reader never shows a stale page list.
 type Loaded = { id: string; pages: DocumentPage[] } | { id: string; error: string };
 
-export default function Reader({ document: doc, onDelete, onError }: Props) {
+export default function Reader({ document: doc, onDelete, onError, onClassify, onShowModel }: Props) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copied, setCopied] = useState(0);
+  const [classifying, setClassifying] = useState(false);
   const content = useRef<HTMLDivElement>(null);
   const id = doc?.id ?? '';
 
@@ -62,6 +66,11 @@ export default function Reader({ document: doc, onDelete, onError }: Props) {
     try { await onDelete(doc!); } finally { setDeleting(false); setConfirming(false); }
   }
 
+  async function classify() {
+    setClassifying(true);
+    try { await onClassify!(doc!); } finally { setClassifying(false); }
+  }
+
   async function copy(page: DocumentPage) {
     try {
       await navigator.clipboard.writeText(page.extracted_text);
@@ -98,6 +107,7 @@ export default function Reader({ document: doc, onDelete, onError }: Props) {
               <button type="button" className="quiet-button" disabled={deleting} onClick={() => setConfirming(false)}>Cancel</button>
             </div>}
       </header>
+      {onClassify && <DocumentType doc={doc} classifying={classifying} onClassify={classify} onShowModel={onShowModel} />}
       {!current && <div className="page-skeleton" aria-label="Loading pages"><span /><span /><span /></div>}
       {current && 'error' in current && <p className="panel-note">The pages could not be loaded. {current.error}</p>}
       {pages.map(page => <article className="page" id={`page-${page.page_number}`} key={page.page_number}>
@@ -110,4 +120,29 @@ export default function Reader({ document: doc, onDelete, onError }: Props) {
       </article>)}
     </div>
   </section>;
+}
+
+function DocumentType({ doc, classifying, onClassify, onShowModel }: {
+  doc: DocumentSummary; classifying: boolean; onClassify: () => void; onShowModel?: () => void;
+}) {
+  const result = doc.classification;
+  const unsure = result && (!result.recognised || result.low_confidence);
+  const percent = result ? `${Math.round(result.confidence * 100)}%` : '';
+  return <div className={`doc-type${unsure ? ' uncertain' : ''}`}>
+    <span className="doc-type-label">Document type</span>
+    {result
+      ? <span className="doc-type-value">
+          <span className="type-chip">{result.recognised ? result.label_name : 'Not recognised'}</span>
+          <span className="type-confidence">{result.recognised
+            ? `${percent} confidence${result.low_confidence ? ' · uncertain' : ''}`
+            : `Closest type: ${result.label_name} (${percent})`}</span>
+        </span>
+      : <button type="button" className="quiet-button" disabled={classifying} onClick={onClassify}>
+          {classifying ? 'Classifying…' : 'Classify document'}</button>}
+    {onShowModel && <button type="button" className="text-button" onClick={onShowModel}>How this works</button>}
+    {result && !result.recognised && <p className="doc-type-note">This doesn't read like a Federal Register document, so none of
+      the four types the model knows applies.</p>}
+    {result?.recognised && result.low_confidence && <p className="doc-type-note">The model is unsure between types; check the
+      document before relying on this label.</p>}
+  </div>;
 }
