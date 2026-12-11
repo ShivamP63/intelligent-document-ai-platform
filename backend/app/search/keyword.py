@@ -6,6 +6,7 @@ one word and lets ranking reward pages that contain more of them. Both use Engli
 ranked by ts_rank_cd, keep the best chunk per page (overlapping chunks would otherwise repeat a
 page), and carry a highlighted excerpt returned as plain-text segments rather than HTML.
 """
+import re
 from dataclasses import dataclass
 from uuid import UUID
 from sqlalchemy import text
@@ -75,8 +76,8 @@ def segments(headline: str) -> list[Segment]:
             buffer.append(char)
     if buffer:
         parts.append(Segment("".join(buffer), match))
-    return [Segment(" ".join(p.text.split()) if not p.match else p.text, p.match) if p.text.strip() else Segment(" ", False)
-            for p in parts]
+    # Collapse runs of whitespace (PDF line breaks) but keep the spaces around highlighted words.
+    return [Segment(re.sub(r"\s+", " ", p.text), p.match) for p in parts]
 
 
 def keyword_search(db: Session, owner_id: UUID, query: str, limit: int = 10, document_id: UUID | None = None,

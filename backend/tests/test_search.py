@@ -105,5 +105,5 @@ def test_queries_without_meaningful_words_are_rejected_clearly(pg_client, pg_reg
 
 
 def test_segments_turn_markers_into_plain_text():
-    parsed = segments(f"the {START}ozone{STOP} rule")
-    assert [(s.text, s.match) for s in parsed] == [("the", False), ("ozone", True), ("rule", False)]
+    parsed = segments(f"the\n {START}ozone{STOP}  rule {START}text{STOP}")
+    assert [(s.text, s.match) for s in parsed] == [("the ", False), ("ozone", True), (" rule ", False), ("text", True)]
