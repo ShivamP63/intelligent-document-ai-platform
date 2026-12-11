@@ -180,6 +180,20 @@ h2 { font-size: 1.08rem; line-height: 1.35; letter-spacing: -.025em; }
 .confusion td.strong { color: #fff; font-weight: 600; }
 .model-notes { margin: 0; padding-left: 18px; display: grid; gap: 10px; font-size: .88rem; line-height: 1.55; }
 .model-meta { margin: 22px 0 0; color: var(--muted); font-size: .78rem; }
+/* Search inside documents */
+.search-panel { margin: 0 0 23px; padding: 18px 23px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.search-form label { display: block; font-weight: 650; font-size: 1.02rem; letter-spacing: -.02em; }
+.search-row { display: flex; gap: 10px; margin-top: 10px; }
+.search-row input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid #c5d1c6; border-radius: 7px; background: #fff; color: var(--ink); font-size: .95rem; }
+.search-summary { margin-top: 14px; color: var(--muted); font-size: .9rem; }
+.hit-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
+.hit-button { display: grid; gap: 5px; width: 100%; text-align: left; padding: 11px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcf9; color: var(--ink); }
+.hit-button:hover { border-color: #9fb5a3; background: #f3f7ee; }
+.hit-source { font-size: .84rem; color: var(--muted); }
+.hit-source strong { color: var(--ink); font-weight: 650; }
+.hit-excerpt { font: 400 .95rem/1.6 var(--display); overflow-wrap: anywhere; }
+.hit-excerpt mark { background: #e3ecc4; color: inherit; border-radius: 2px; padding: 0 1px; }
+.page.focused { background: #f3f7e6; box-shadow: 0 0 0 8px #f3f7e6; border-radius: 2px; transition: background-color .6s, box-shadow .6s; }
 @media (max-width: 640px) { .stat-row { grid-template-columns: 1fr; } .model-card { padding: 20px 18px; } .doc-type .text-button { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .spinner, .doc-skeleton span, .page-skeleton span { animation: none; } }
 @media (min-width: 1500px) { .auth-form { width: min(100%,420px); } }

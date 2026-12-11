@@ -57,3 +57,16 @@ export type ModelCard = {
     test_pdf_path?: { documents: number; accuracy: number | null; agreement_with_text_path: number | null };
   };
 };
+
+export type ExcerptSegment = { text: string; match: boolean };
+
+export type SearchHit = {
+  chunk_id: number;
+  document_id: string;
+  filename: string;
+  page_number: number;
+  score: number;
+  excerpt: ExcerptSegment[];
+};
+
+export type SearchResponse = { query: string; mode: string; match: 'all' | 'any'; results: SearchHit[] };
