@@ -25,3 +25,6 @@ frontend/test-results/
 
 # Training data cache (rebuilt by training/fetch_dataset.py)
 backend/training/.cache/
+
+# Embedding model files (downloaded by app/embeddings/download.py)
+backend/models/
