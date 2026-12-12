@@ -19,7 +19,7 @@ Releases are tagged only when their definition of done is met.
     backup and index checks, rehearsed in CI; switched in production on 2026-12-11).
   - [x] Local embeddings (BGE-small-en-v1.5, ONNX Runtime), semantic and hybrid search, scored on the
     same set: semantic hit@5 0.925 against 0.700 for keyword search; hybrid 0.850.
-- [ ] **M4: Question answering with citations.** Retrieval-augmented answers that cite pages,
+- [x] **M4: Question answering with citations.** Retrieval-augmented answers that cite pages,
   with a small evaluation set for retrieval success and citation correctness.
   - [x] `POST /api/questions`: semantic retrieval, an answer model behind a provider interface (Groq free
     plan, `openai/gpt-oss-120b`), checked page citations, explicit "not in your documents", a quoted-sentence
@@ -27,7 +27,7 @@ Releases are tagged only when their definition of done is met.
   - [x] Evaluation: the 40 retrieval questions with expected facts, plus 14 questions the corpus cannot
     answer; scored for the quoted fallback.
   - [x] Groq model scored on the same set: answer correct 0.775, citation correct 0.875, all 14 unanswerable questions declined.
-  - [ ] Deploy, with the key on the host.
+  - [x] Deployed with the Groq key on the host (2026-12-12); checked live with a cited answer and a declined off-topic question.
 - [ ] **M5: Pipeline reliability.** Background processing, retries, visible job state.
 - [ ] **M6: Advanced ML.** Model comparison and experiment tracking.
 - [ ] **M7: MCP server.** Expose the existing search and cited answers to MCP clients (for example
