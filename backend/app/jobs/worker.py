@@ -8,6 +8,7 @@ import logging
 import threading
 import time
 from app.db import get_engine
+from app.jobs import progress
 from app.jobs.queue import process_next, requeue_stale
 
 log = logging.getLogger(__name__)
@@ -24,6 +25,7 @@ class Worker:
         self._thread: threading.Thread | None = None
 
     def start(self) -> None:
+        progress.stop_requested.clear()
         self._thread = threading.Thread(target=self._run, name="job-worker", daemon=True)
         self._thread.start()
 
@@ -31,10 +33,16 @@ class Worker:
         self._wake.set()
 
     def stop(self, timeout: float = 8.0) -> None:  # inside Docker's 10-second stop window
+        """Ask a running job to stop at its next checkpoint (it goes back to the queue), then wait."""
+        progress.stop_requested.set()
         self._stop.set()
         self._wake.set()
         if self._thread:
             self._thread.join(timeout)
+            if self._thread.is_alive():
+                log.warning("job worker did not stop within %.0f s", timeout)
+                return  # leave the stop request set: the thread must not start another job
+        progress.stop_requested.clear()
 
     def _run(self) -> None:
         engine = self._engine_factory()

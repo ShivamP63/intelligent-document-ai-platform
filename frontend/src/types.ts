@@ -4,9 +4,39 @@ export type Processing = {
   max_attempts: number;
   created_at: string;
   finished_at?: string | null;
+  started_at?: string | null;
+  /** When a queued retry is due. */
+  run_after?: string | null;
+  step?: 'chunking' | 'classifying' | 'embedding' | null;
+  progress_done?: number | null;
+  progress_total?: number | null;
 };
 
 export const isProcessing = (p?: Processing | null) => p?.status === 'queued' || p?.status === 'running';
+
+/** Share of the indexing done (0 to 1), when the job reports counts. */
+export function progressShare(p?: Processing | null): number | null {
+  if (p?.status !== 'running' || p.step !== 'embedding' || !p.progress_total) return null;
+  return Math.min(1, (p.progress_done ?? 0) / p.progress_total);
+}
+
+/** What a queued or running job is doing, in words. */
+export function processingStage(p: Processing): string {
+  const attempt = p.attempts > 1 ? ` (attempt ${p.attempts} of ${p.max_attempts})` : '';
+  if (p.status === 'queued') {
+    const retrying = p.attempts > 0 && p.run_after && new Date(p.run_after).getTime() > Date.now();
+    return retrying ? `Retrying shortly after a problem (attempt ${p.attempts + 1} of ${p.max_attempts})` : 'Waiting to start';
+  }
+  switch (p.step) {
+    case 'chunking': return `Splitting the pages into passages${attempt}`;
+    case 'classifying': return `Working out the document type${attempt}`;
+    case 'embedding':
+      return p.progress_total
+        ? `Indexing for search: ${p.progress_done ?? 0} of ${p.progress_total} passages${attempt}`
+        : `Indexing for search${attempt}`;
+    default: return `Starting${attempt}`;
+  }
+}
 
 export type DocumentSummary = {
   classification?: Classification | null;

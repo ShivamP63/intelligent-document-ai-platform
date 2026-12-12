@@ -34,5 +34,10 @@ class ProcessingJob(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Progress of the current run, written in its own short transaction so others can see it mid-job.
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    step: Mapped[str | None] = mapped_column(String(32))  # chunking, classifying or embedding
+    progress_done: Mapped[int | None] = mapped_column(Integer)
+    progress_total: Mapped[int | None] = mapped_column(Integer)
 
     document = relationship("Document", back_populates="jobs")

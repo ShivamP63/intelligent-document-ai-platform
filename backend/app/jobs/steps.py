@@ -8,11 +8,16 @@ from sqlalchemy.orm import Session
 from app.ml.classifier import NotEnoughText
 from app.ml.records import classify_document, ensure_model_version
 from app.embeddings.bge import get_embedder
+from app.jobs import progress
 from app.models import ChunkEmbedding, Document, DocumentChunk
 from app.processing.chunking import CHUNKER_VERSION, chunk_pages
 
 
+EMBED_SLICE = 8  # chunks embedded between progress reports and stop checks (about 1.6 s)
+
+
 def chunk(db: Session, document: Document) -> None:
+    progress.report("chunking")
     db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document.id))
     texts = [page.extracted_text for page in document.pages]
     db.add_all(DocumentChunk(document_id=document.id, page_number=c.page_number, chunk_index=c.chunk_index,
@@ -22,6 +27,7 @@ def chunk(db: Session, document: Document) -> None:
 
 
 def classify(db: Session, document: Document) -> None:
+    progress.report("classifying")
     ensure_model_version(db)
     try:
         classify_document(db, document, "\n".join(page.extracted_text for page in document.pages))
@@ -36,8 +42,14 @@ def embed(db: Session, document: Document) -> None:
                         .order_by(DocumentChunk.chunk_index)).all()
     if not chunks:
         return
-    vectors = embedder.embed_documents([c.text for c in chunks])
-    db.add_all(ChunkEmbedding(chunk_id=c.id, model=embedder.name, embedding=v) for c, v in zip(chunks, vectors))
+    total = len(chunks)
+    progress.report("embedding", 0, total)
+    for start in range(0, total, EMBED_SLICE):
+        progress.checkpoint()
+        part = chunks[start:start + EMBED_SLICE]
+        vectors = embedder.embed_documents([c.text for c in part])
+        db.add_all(ChunkEmbedding(chunk_id=c.id, model=embedder.name, embedding=v) for c, v in zip(part, vectors))
+        progress.report("embedding", start + len(part), total)
 
 
 STEPS = {"index": (chunk, classify, embed)}

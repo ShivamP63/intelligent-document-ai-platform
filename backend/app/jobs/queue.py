@@ -3,7 +3,8 @@
 A job is claimed in its own short transaction (status running, attempts + 1), then its steps run
 in a second transaction that also marks it succeeded, so a document's results and its job status
 change together. A failure is retried with a growing delay until max_attempts, then marked failed.
-A job left running by a crashed process is put back in the queue after STALE_AFTER.
+A job left running by a crashed process is put back in the queue after STALE_AFTER. A job stopped
+on purpose (the API shutting down for a deploy) goes straight back without using up an attempt.
 """
 import logging
 from datetime import timedelta
@@ -11,7 +12,7 @@ from sqlalchemy import select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from app.db import utcnow
-from app.jobs import steps
+from app.jobs import progress, steps
 from app.models import Document, ProcessingJob
 from app.models.job import FAILED, QUEUED, RUNNING, SUCCEEDED
 
@@ -49,6 +50,7 @@ def claim(db: Session) -> int | None:
         db.rollback()
         return None
     job.status, job.locked_at, job.attempts = RUNNING, now, job.attempts + 1
+    job.started_at, job.step, job.progress_done, job.progress_total = now, None, None, None
     db.commit()
     return job.id
 
@@ -70,12 +72,24 @@ def process_next(engine: Engine) -> bool:
         return False
     with Session(engine) as db:
         job = db.get(ProcessingJob, job_id)
+        token = progress.start(engine, job_id)
         try:
             for step in steps.STEPS[job.kind]:
+                progress.checkpoint()
                 step(db, job.document)
             job.status, job.finished_at, job.locked_at, job.last_error = SUCCEEDED, utcnow(), None, None
+            job.step = None
             db.commit()
-            log.info("job %s (%s) for document %s succeeded", job_id, job.kind, job.document_id)
+            log.info("job %s (%s) for document %s succeeded in %.1f s", job_id, job.kind, job.document_id,
+                     (job.finished_at - job.started_at).total_seconds() if job.started_at else -1)
+        except progress.Interrupted:
+            db.rollback()
+            job = db.get(ProcessingJob, job_id)
+            if job is not None:
+                job.status, job.attempts, job.locked_at, job.run_after = QUEUED, job.attempts - 1, None, utcnow()
+                job.step = job.progress_done = job.progress_total = None
+                db.commit()
+                log.warning("job %s interrupted by shutdown; returned to the queue", job_id)
         except Exception as error:
             db.rollback()
             log.exception("job %s failed", job_id)
@@ -89,4 +103,6 @@ def process_next(engine: Engine) -> bool:
             else:
                 job.status, job.run_after = QUEUED, utcnow() + RETRY_BASE * 2 ** (job.attempts - 1)
             db.commit()
+        finally:
+            progress.finish(token)
     return True

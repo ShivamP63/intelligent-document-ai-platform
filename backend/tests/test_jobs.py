@@ -5,7 +5,7 @@ from datetime import timedelta
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from app.db import utcnow
-from app.jobs import queue, steps
+from app.jobs import progress, queue, steps
 from app.jobs.worker import Worker
 from app.models import DocumentChunk, ProcessingJob
 from conftest import run_jobs
@@ -159,3 +159,123 @@ def test_the_worker_thread_processes_uploads_by_itself(pg_client, pg_register):
     finally:
         worker.stop()
     assert not any(t.name == "job-worker" and t.is_alive() for t in threading.enumerate())
+
+
+# ---- stopping cleanly, progress and status (M5) -----------------------------------------------
+
+def stop_now(db, doc):
+    """A step during which the API is asked to shut down."""
+    progress.stop_requested.set()
+
+
+def test_a_shutdown_returns_the_job_at_once_without_using_an_attempt(client, auth, monkeypatch):
+    monkeypatch.setitem(steps.STEPS, "index", (steps.chunk, stop_now, steps.classify, steps.embed))
+    doc = upload(client, auth)
+    try:
+        assert queue.process_next(client.engine)  # one job, as the worker's loop would before exiting
+    finally:
+        progress.stop_requested.clear()
+    job = document(client, auth, doc["id"])["processing"]
+    assert (job["status"], job["attempts"]) == ("queued", 0)  # back in the queue, attempt not counted
+    with Session(client.engine) as db:
+        assert db.scalars(select(DocumentChunk)).all() == []  # the interrupted run left nothing behind
+        stored = db.scalar(select(ProcessingJob))
+        assert stored.locked_at is None and stored.last_error is None
+    monkeypatch.undo()
+    assert run_jobs(client) == 1  # due immediately: no retry delay, no 30-minute stale wait
+    job = document(client, auth, doc["id"])["processing"]
+    assert (job["status"], job["attempts"]) == ("succeeded", 1)
+
+
+def test_finished_jobs_record_when_they_started_and_ended(client, auth):
+    doc = upload(client, auth)
+    run_jobs(client)
+    job = document(client, auth, doc["id"])["processing"]
+    assert job["started_at"] and job["finished_at"] and job["finished_at"] >= job["started_at"]
+    assert job["step"] is None  # cleared once done
+
+
+def test_the_processing_endpoint_lists_the_current_job_and_earlier_runs(client, register, monkeypatch):
+    _, alice = register()
+    _, bob = register()
+    monkeypatch.setitem(steps.STEPS, "index", (failing_step,))
+    doc = upload(client, alice)
+    for _ in range(3):
+        make_due(client)
+        run_jobs(client)
+    monkeypatch.undo()
+    client.post(f"/api/documents/{doc['id']}/process", headers=alice)
+    run_jobs(client)
+    body = client.get(f"/api/documents/{doc['id']}/processing", headers=alice).json()
+    assert body["current"]["status"] == "succeeded"
+    assert [j["status"] for j in body["history"]] == ["failed"]
+    assert "disk on fire" not in str(body) and "last_error" not in str(body)
+    assert client.get(f"/api/documents/{doc['id']}/processing", headers=bob).status_code == 404
+
+
+def test_the_status_report_shows_counts_failures_and_durations(client, auth, monkeypatch):
+    from app.jobs.status import report
+    upload(client, auth, "good.pdf")
+    run_jobs(client)
+    monkeypatch.setitem(steps.STEPS, "index", (failing_step,))
+    upload(client, auth, "bad.pdf")
+    for _ in range(3):
+        make_due(client)
+        run_jobs(client)
+    with Session(client.engine) as db:
+        text = report(db)
+    assert "succeeded 1" in text and "failed 1" in text and "Queue empty" in text
+    assert "RuntimeError: disk on fire" in text  # operators see the internal error
+    assert "duration median" in text and "per page" in text
+
+
+def test_progress_is_visible_while_a_job_runs(pg_client, pg_register, monkeypatch):
+    release = threading.Event()
+
+    def wait_for_test(db, doc):
+        assert release.wait(20)
+
+    monkeypatch.setitem(steps.STEPS, "index", (steps.chunk, steps.classify, steps.embed, wait_for_test))
+    _, alice = pg_register()
+    doc = upload(pg_client, alice)
+    runner = threading.Thread(target=queue.process_next, args=(pg_client.engine,))
+    runner.start()
+    try:
+        seen = None
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            seen = pg_client.get(f"/api/documents/{doc['id']}/processing", headers=alice).json()["current"]
+            if seen["step"] == "embedding" and seen["progress_total"] and seen["progress_done"] == seen["progress_total"]:
+                break
+            time.sleep(0.05)
+        assert seen["status"] == "running" and seen["started_at"]
+        assert seen["step"] == "embedding" and seen["progress_done"] == seen["progress_total"] > 0
+    finally:
+        release.set()
+        runner.join(20)
+    assert document(pg_client, alice, doc["id"])["processing"]["status"] == "succeeded"
+
+
+def test_stopping_the_worker_mid_job_puts_the_job_back(pg_client, pg_register, monkeypatch):
+    started = threading.Event()
+
+    def long_step(db, doc):  # stands in for a long embedding run, which checks in between slices
+        started.set()
+        for _ in range(400):
+            progress.checkpoint()
+            time.sleep(0.05)
+
+    monkeypatch.setitem(steps.STEPS, "index", (steps.chunk, long_step))
+    _, alice = pg_register()
+    worker = Worker(engine_factory=lambda: pg_client.engine, idle_seconds=0.1)
+    worker.start()
+    doc = upload(pg_client, alice)
+    assert started.wait(20)
+    began = time.monotonic()
+    worker.stop()  # what the API does on shutdown
+    assert time.monotonic() - began < 2  # well inside Docker's 10-second stop window
+    assert not progress.stop_requested.is_set()  # cleared once the thread has exited
+    job = document(pg_client, alice, doc["id"])["processing"]
+    assert (job["status"], job["attempts"]) == ("queued", 0)
+    with Session(pg_client.engine) as db:
+        assert db.scalars(select(DocumentChunk)).all() == []
