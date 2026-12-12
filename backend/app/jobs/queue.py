@@ -11,6 +11,7 @@ from datetime import timedelta
 from sqlalchemy import select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import flag_modified
 from app.db import utcnow
 from app.jobs import progress, steps
 from app.models import Document, ProcessingJob
@@ -79,6 +80,9 @@ def process_next(engine: Engine) -> bool:
                 step(db, job.document)
             job.status, job.finished_at, job.locked_at, job.last_error = SUCCEEDED, utcnow(), None, None
             job.step = None
+            # Progress was written by other connections, so this session may still hold step as None
+            # and would skip the column as unchanged; mark it so the UPDATE always clears it.
+            flag_modified(job, "step")
             db.commit()
             log.info("job %s (%s) for document %s succeeded in %.1f s", job_id, job.kind, job.document_id,
                      (job.finished_at - job.started_at).total_seconds() if job.started_at else -1)
