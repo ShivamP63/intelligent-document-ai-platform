@@ -1,10 +1,16 @@
 import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 
 const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_FILES = 10;
+
+type ItemState = 'waiting' | 'uploading' | 'done' | 'failed';
+type Item = { file: File; state: ItemState; message?: string };
 
 type Props = {
-  uploading: boolean;
-  onUpload: (file: File) => Promise<boolean>;
+  /** Uploads one file; resolves to null on success or a message saying why it failed. */
+  onUpload: (file: File) => Promise<string | null>;
+  /** Called once a batch has finished, with how many files were uploaded and which failed. */
+  onFinished: (uploaded: number, failed: { name: string; message: string }[]) => void;
   onInvalid: (message: string) => void;
 };
 
@@ -16,55 +22,94 @@ function problemWith(file: File) {
   return '';
 }
 
-export default function UploadPanel({ uploading, onUpload, onInvalid }: Props) {
-  const [file, setFile] = useState<File | null>(null);
+const STATE_TEXT: Record<ItemState, string> = { waiting: 'Waiting', uploading: 'Extracting…', done: 'Uploaded', failed: 'Failed' };
+
+export default function UploadPanel({ onUpload, onFinished, onInvalid }: Props) {
+  const [items, setItems] = useState<Item[]>([]);
+  const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const chosen = items.filter(item => item.state === 'waiting');
 
-  function choose(next: File | null) {
-    if (next) {
-      const problem = problemWith(next);
-      if (problem) {
-        onInvalid(problem);
-        next = null;
-      }
+  function choose(files: File[]) {
+    const problems = files.map(problemWith).filter(Boolean);
+    let valid = files.filter(file => !problemWith(file));
+    if (valid.length > MAX_FILES) {
+      problems.push(`Choose up to ${MAX_FILES} PDFs at a time; the first ${MAX_FILES} are kept.`);
+      valid = valid.slice(0, MAX_FILES);
     }
-    setFile(next);
-    if (!next && input.current) input.current.value = '';
+    if (problems.length) onInvalid(problems.join(' '));
+    setItems(valid.map(file => ({ file, state: 'waiting' })));
+    if (!valid.length && input.current) input.current.value = '';
+  }
+
+  function update(index: number, change: Partial<Item>) {
+    setItems(current => current.map((item, i) => (i === index ? { ...item, ...change } : item)));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file || uploading) return;
-    if (await onUpload(file)) choose(null);
+    if (!chosen.length || busy) return;
+    setBusy(true);
+    const failed: { name: string; message: string }[] = [];
+    let uploaded = 0;
+    // One at a time: each upload is extracted on the server before it answers, and the queue then
+    // indexes the documents in the background in the order they arrived.
+    for (const [index, item] of items.entries()) {
+      if (item.state !== 'waiting') continue;
+      update(index, { state: 'uploading' });
+      const message = await onUpload(item.file);
+      if (message === null) {
+        uploaded += 1;
+        update(index, { state: 'done' });
+      } else {
+        failed.push({ name: item.file.name, message });
+        update(index, { state: 'failed', message });
+      }
+    }
+    setBusy(false);
+    if (input.current) input.current.value = '';
+    onFinished(uploaded, failed);
+    // Keep failures on screen; clear the list when everything worked.
+    if (!failed.length) setItems([]);
   }
 
   function drop(event: DragEvent) {
     event.preventDefault();
     setDragging(false);
-    if (!uploading) choose(event.dataTransfer.files[0] ?? null);
+    if (!busy) choose(Array.from(event.dataTransfer.files));
   }
 
+  const label = chosen.length > 1 ? `${chosen.length} PDFs chosen` : chosen[0]?.file.name ?? 'Choose PDFs';
+  const showList = items.length > 1 || items.some(item => item.state === 'failed');
+
   return <section className={`upload-panel${dragging ? ' dragging' : ''}`} aria-labelledby="upload-title"
-    onDragOver={event => { event.preventDefault(); if (!uploading) setDragging(true); }}
+    onDragOver={event => { event.preventDefault(); if (!busy) setDragging(true); }}
     onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false); }}
     onDrop={drop}>
     <div className="upload-label">
       <span className="upload-icon" aria-hidden="true">↑</span>
       <div>
-        <h2 id="upload-title">Upload a document</h2>
-        <p id="upload-hint">Drop a text-based PDF here or choose one · up to 10 MB and 50 pages</p>
+        <h2 id="upload-title">Upload documents</h2>
+        <p id="upload-hint">Drop text-based PDFs here or choose up to {MAX_FILES} · each up to 10 MB and 50 pages</p>
       </div>
     </div>
     <form className="upload-form" onSubmit={submit}>
       <div className="file-choice">
-        <input ref={input} id="pdf-file" type="file" accept=".pdf,application/pdf" aria-describedby="upload-hint"
-          required disabled={uploading} onChange={event => choose(event.target.files?.[0] ?? null)} />
-        <label htmlFor="pdf-file"><span className="paper-icon" aria-hidden="true" /><span>{file ? file.name : 'Choose PDF'}</span></label>
+        <input ref={input} id="pdf-file" type="file" accept=".pdf,application/pdf" multiple aria-describedby="upload-hint"
+          required disabled={busy} onChange={event => choose(Array.from(event.target.files ?? []))} />
+        <label htmlFor="pdf-file"><span className="paper-icon" aria-hidden="true" /><span>{label}</span></label>
       </div>
-      <button className="primary" type="submit" disabled={!file || uploading} aria-busy={uploading}>
-        {uploading ? <><span className="spinner" aria-hidden="true" />Extracting…</> : 'Upload & extract'}
+      <button className="primary" type="submit" disabled={!chosen.length || busy} aria-busy={busy}>
+        {busy ? <><span className="spinner" aria-hidden="true" />Extracting…</> : 'Upload & extract'}
       </button>
     </form>
+    {showList && <ul className="upload-list" aria-label="Files in this upload" aria-live="polite">
+      {items.map((item, index) => <li key={`${item.file.name}-${index}`} className={`upload-item ${item.state}`}>
+        <span className="upload-name">{item.file.name}</span>
+        <span className="upload-state">{item.state === 'uploading' && <span className="spinner" aria-hidden="true" />}
+          {STATE_TEXT[item.state]}{item.message ? `: ${item.message}` : ''}</span>
+      </li>)}
+    </ul>}
   </section>;
 }

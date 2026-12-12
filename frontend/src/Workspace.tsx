@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Brand from './Brand';
 import Library from './components/Library';
 import Reader from './components/Reader';
@@ -20,7 +20,7 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
   const [selectedId, setSelectedId] = useState('');
   const [email, setEmail] = useState('');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const uploadedInBatch = useRef<DocumentSummary[]>([]);
   const [showModel, setShowModel] = useState(false);
   const [focus, setFocus] = useState<{ id: string; page: number; at: number } | null>(null);
   const selected = documents.find(doc => doc.id === selectedId);
@@ -68,21 +68,35 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
     document.title = selected ? `${selected.original_filename} · Document AI` : 'Document AI · Document workspace';
   }, [selected]);
 
-  async function upload(file: File) {
-    setUploading(true);
+  /** Uploads one file of a batch; returns null on success or the reason it failed. */
+  async function upload(file: File): Promise<string | null> {
     setFeedback(null);
     try {
       const doc = await uploadDocument(file);
+      uploadedInBatch.current.push(doc);
       setDocuments(items => [doc, ...items.filter(item => item.id !== doc.id)]);
       setSelectedId(doc.id);
-      setFeedback({ text: `Uploaded ${doc.original_filename} — extracted ${plural(doc.page_count, 'page')}.`
-        + (isProcessing(doc.processing) ? ' Indexing it for search now.' : '') });
-      return true;
+      return null;
     } catch (error) {
-      reportError(error);
-      return false;
-    } finally {
-      setUploading(false);
+      if (error instanceof ApiError && error.status === 401) reportError(error);
+      return errorMessage(error);
+    }
+  }
+
+  function uploadsFinished(uploaded: number, failed: { name: string; message: string }[]) {
+    const docs = uploadedInBatch.current;
+    uploadedInBatch.current = [];
+    const indexing = docs.some(doc => isProcessing(doc.processing));
+    if (failed.length) {
+      const which = failed.length === 1 ? `${failed[0].name} was not uploaded: ${failed[0].message}` : `${failed.length} files were not uploaded (see the list above).`;
+      setFeedback({ text: (uploaded ? `Uploaded ${plural(uploaded, 'document')}. ` : '') + which, error: true });
+    } else if (docs.length === 1) {
+      setFeedback({ text: `Uploaded ${docs[0].original_filename} — extracted ${plural(docs[0].page_count, 'page')}.`
+        + (indexing ? ' Indexing it for search now.' : '') });
+    } else if (docs.length > 1) {
+      const pages = docs.reduce((sum, doc) => sum + doc.page_count, 0);
+      setFeedback({ text: `Uploaded ${plural(docs.length, 'document')} — extracted ${plural(pages, 'page')}.`
+        + (indexing ? ' Indexing them for search now, one after another.' : '') });
     }
   }
 
@@ -140,7 +154,7 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
       <h1>Document workspace</h1>
       <p className="intro">Upload a PDF to read its text page by page{isHostedDemo ? '.' : ', see what type of document it is, search inside your documents and ask them questions.'}</p>
       {isHostedDemo && <p className="local-note"><strong>Browser-only workspace.</strong> Files and extracted text stay in this browser.</p>}
-      <UploadPanel uploading={uploading} onUpload={upload} onInvalid={text => setFeedback({ text, error: true })} />
+      <UploadPanel onUpload={upload} onFinished={uploadsFinished} onInvalid={text => setFeedback({ text, error: true })} />
       {feedback && <div className={`feedback ${feedback.error ? 'error' : 'success'}`} role={feedback.error ? 'alert' : 'status'}>
         <span>{feedback.text}</span>
         <button type="button" className="dismiss" aria-label="Dismiss message" onClick={() => setFeedback(null)}>×</button>

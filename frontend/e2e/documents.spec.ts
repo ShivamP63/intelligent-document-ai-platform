@@ -98,3 +98,41 @@ test('a file that is not a PDF is rejected before upload', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('notes.txt is not a PDF');
   await expect(page.getByRole('button', { name: 'Upload & extract' })).toBeDisabled();
 });
+
+test('several PDFs can be uploaded at once, with a bad one reported and the rest processed', async ({ page }) => {
+  async function pdf(text: string) {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    doc.addPage([612, 792]).drawText(text, { x: 70, y: 700, size: 13, font });
+    return Buffer.from(await doc.save());
+  }
+  const stamp = Date.now();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Email address').fill(`batch-${stamp}@example.com`);
+  await page.getByLabel('Password', { exact: true }).fill('Local-test-password-42');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+
+  await page.locator('#pdf-file').setInputFiles([
+    { name: `first-${stamp}.pdf`, mimeType: 'application/pdf', buffer: await pdf('First batch document about harbour dredging') },
+    { name: `second-${stamp}.pdf`, mimeType: 'application/pdf', buffer: await pdf('Second batch document about rail signalling') },
+    // Passes the browser's checks (a .pdf name) but is not a PDF: the server rejects it, the others still go in.
+    { name: `broken-${stamp}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from('not really a pdf') },
+  ]);
+  await expect(page.locator('label[for="pdf-file"]')).toContainText('3 PDFs chosen');
+  await page.getByRole('button', { name: 'Upload & extract' }).click();
+
+  const list = page.getByRole('list', { name: 'Files in this upload' });
+  await expect(page.getByRole('alert')).toContainText('Uploaded 2 documents.');
+  await expect(page.getByRole('alert')).toContainText(`broken-${stamp}.pdf was not uploaded`);
+  await expect(list.locator('.upload-item.failed')).toContainText(`broken-${stamp}.pdf`);
+  await expect(list.locator('.upload-item.done')).toHaveCount(2);
+
+  for (const name of [`first-${stamp}.pdf`, `second-${stamp}.pdf`]) {
+    await expect(page.getByRole('button', { name: new RegExp(name) })).toBeVisible();
+  }
+  // Both are indexed in the background; their library chips clear when the jobs finish.
+  await expect(page.locator('.library-panel .type-chip.pending')).toHaveCount(0, { timeout: 20_000 });
+  await page.getByRole('button', { name: new RegExp(`first-${stamp}.pdf`) }).click();
+  await expect(page.locator('.page pre')).toContainText('harbour dredging');
+});

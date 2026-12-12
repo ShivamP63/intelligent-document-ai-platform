@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getPages } from '../api/documents';
 import { errorMessage, isAbort } from '../api/request';
 import { fileSize, plural, uploadedAt } from '../format';
-import { isProcessing, type DocumentPage, type DocumentSummary } from '../types';
+import { isProcessing, processingStage, progressShare, type DocumentPage, type DocumentSummary } from '../types';
 
 type Props = {
   document: DocumentSummary | undefined;
@@ -163,8 +163,9 @@ function DocumentType({ doc, classifying, onClassify, onShowModel, onProcess }: 
     return <div className="doc-type" aria-live="polite">
       <span className="doc-type-label">Document type</span>
       <span className="doc-type-value"><span className="type-chip pending">Processing…</span>
-        <span className="type-confidence">Indexing for search and working out the type
-          {job!.attempts > 1 ? ` (attempt ${job!.attempts} of ${job!.max_attempts})` : ''}</span></span>
+        <span className="type-confidence">{processingStage(job!)}</span></span>
+      {progressShare(job) !== null && <progress className="job-progress" max={1} value={progressShare(job)!}
+        aria-label="Indexing progress">{Math.round(progressShare(job)! * 100)}%</progress>}
     </div>;
   }
   if (job?.status === 'failed') {

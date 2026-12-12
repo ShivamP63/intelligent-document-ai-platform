@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { fileSize, plural, uploadedAt } from '../format';
-import { isProcessing, type DocumentSummary } from '../types';
+import { isProcessing, progressShare, type DocumentSummary } from '../types';
 
 type Props = {
   documents: DocumentSummary[];
@@ -37,7 +37,7 @@ export default function Library({ documents, loading, selectedId, onSelect }: Pr
           <strong>{doc.original_filename}</strong>
           <small>{plural(doc.page_count, 'page')} · {fileSize(doc.size_bytes)}</small>
           <small className="doc-date">{uploadedAt(doc.created_at)}</small>
-          {isProcessing(doc.processing) && <span className="type-chip small pending">Processing…</span>}
+          {isProcessing(doc.processing) && <span className="type-chip small pending">{doc.processing?.status === 'queued' ? 'Waiting…' : progressShare(doc.processing) !== null ? `Indexing ${Math.round(progressShare(doc.processing)! * 100)}%` : 'Processing…'}</span>}
           {doc.processing?.status === 'failed' && <span className="type-chip small failed">Processing failed</span>}
           {doc.classification && <span className={`type-chip small${!doc.classification.recognised || doc.classification.low_confidence ? ' uncertain' : ''}`}>
             {doc.classification.recognised ? doc.classification.label_name : 'Not recognised'}
