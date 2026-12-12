@@ -88,16 +88,19 @@ creates it, roll back by restoring the backup taken before the switch instead.
 
 ## Background jobs
 
-The API runs a job worker thread that indexes, classifies and embeds uploads (a 50-page document
-takes about a minute to embed on one CPU thread; the document shows "Processing…" meanwhile). To see failed or stuck jobs
-(read-only):
+The API runs a job worker thread that chunks, classifies and embeds uploads, one job at a time in
+upload order. The reader shows each job's step and, while embedding, "N of M passages" with a bar.
+To see the queue, what is running, recent failures (with their internal error) and measured job
+durations (read-only):
 
 ```bash
-docker exec docai-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d docai_local -c "select id, document_id, status, attempts, last_error, updated_at from processing_jobs where status <> '\''succeeded'\'' order by id desc limit 20"'
+docker exec docai-api-1 python -m app.jobs.status            # --days 30 for a longer window
 ```
 
-Users can retry a failed job from the reader ("Try again"). A job cut off by a deploy or restart is
-requeued automatically after 30 minutes.
+Users can retry a failed job from the reader ("Try again"). On shutdown (a deploy or restart) the
+worker stops the running job at its next checkpoint (embedding checks every 8 passages, about 2 s),
+puts it straight back in the queue without counting the attempt, and the new container picks it up.
+A job whose process died without shutting down (a crash or `kill -9`) is requeued after 30 minutes.
 
 ## Question answering (Groq)
 

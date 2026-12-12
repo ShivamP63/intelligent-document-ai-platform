@@ -29,6 +29,11 @@ Releases are tagged only when their definition of done is met.
   - [x] Groq model scored on the same set: answer correct 0.775, citation correct 0.875, all 14 unanswerable questions declined.
   - [x] Deployed with the Groq key on the host (2026-12-12); checked live with a cited answer and a declined off-topic question.
 - [ ] **M5: Pipeline reliability.** Background processing, retries, visible job state.
+  - [x] Job queue, retries with backoff, stale-job recovery and failed/retry states in the UI (built in M3).
+  - [x] Clean stop on shutdown: a deploy returns the running job to the queue at once, without using an attempt.
+  - [x] Visible progress (step, passages embedded) and `GET /api/documents/{id}/processing` with job history.
+  - [x] Several PDFs per upload, each with its own state; operator status command with measured durations.
+  - [ ] Deploy, and measure job durations on the production host.
 - [ ] **M6: Advanced ML.** Model comparison and experiment tracking.
 - [ ] **M7: MCP server.** Expose the existing search and cited answers to MCP clients (for example
   Claude Desktop or Claude Code) through the Model Context Protocol. A thin layer over the API: no
