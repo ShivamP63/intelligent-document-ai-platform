@@ -33,7 +33,7 @@ Releases are tagged only when their definition of done is met.
   - [x] Clean stop on shutdown: a deploy returns the running job to the queue at once, without using an attempt.
   - [x] Visible progress (step, passages embedded) and `GET /api/documents/{id}/processing` with job history.
   - [x] Several PDFs per upload, each with its own state; operator status command with measured durations.
-  - [ ] Deploy, and measure job durations on the production host.
+  - [x] Deployed 2026-12-12; on the production host a 50-page document takes about 2 min 40 s (352 passages).
 - [ ] **M6: Advanced ML.** Model comparison and experiment tracking.
 - [ ] **M7: MCP server.** Expose the existing search and cited answers to MCP clients (for example
   Claude Desktop or Claude Code) through the Model Context Protocol. A thin layer over the API: no

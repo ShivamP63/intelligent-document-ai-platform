@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.db import utcnow
 from app.jobs import progress, queue, steps
 from app.jobs.worker import Worker
+from app.ml.records import ensure_model_version
 from app.models import DocumentChunk, ProcessingJob
 from conftest import run_jobs
 from test_classification import PROPOSED_RULE, text_pdf
@@ -236,6 +237,9 @@ def test_progress_is_visible_while_a_job_runs(pg_client, pg_register, monkeypatc
         assert release.wait(20)
 
     monkeypatch.setitem(steps.STEPS, "index", (steps.chunk, steps.classify, steps.embed, wait_for_test))
+    # As in production, the model-version row already exists, so classifying commits nothing mid-job.
+    with Session(pg_client.engine) as db:
+        ensure_model_version(db)
     _, alice = pg_register()
     doc = upload(pg_client, alice)
     runner = threading.Thread(target=queue.process_next, args=(pg_client.engine,))
@@ -253,7 +257,10 @@ def test_progress_is_visible_while_a_job_runs(pg_client, pg_register, monkeypatc
     finally:
         release.set()
         runner.join(20)
-    assert document(pg_client, alice, doc["id"])["processing"]["status"] == "succeeded"
+    done = document(pg_client, alice, doc["id"])["processing"]
+    assert done["status"] == "succeeded"
+    assert done["step"] is None  # cleared on success, though progress was written by another connection
+    assert done["progress_done"] == done["progress_total"] > 0  # final counts are kept
 
 
 def test_stopping_the_worker_mid_job_puts_the_job_back(pg_client, pg_register, monkeypatch):
