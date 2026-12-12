@@ -33,6 +33,17 @@ class ProcessingOut(BaseModel):
     max_attempts: int
     created_at: datetime
     finished_at: datetime | None = None
+    started_at: datetime | None = None
+    run_after: datetime | None = None  # when a queued retry is due
+    step: str | None = None  # while running: chunking, classifying or embedding
+    progress_done: int | None = None
+    progress_total: int | None = None
+
+
+class ProcessingHistoryOut(BaseModel):
+    """A document's processing: the latest job, then the earlier runs (newest first)."""
+    current: ProcessingOut | None = None
+    history: list[ProcessingOut] = []
 
 
 class DocumentOut(BaseModel):

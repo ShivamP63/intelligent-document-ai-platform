@@ -16,7 +16,7 @@ from app.models import Document, DocumentPage, User
 from app.ml.classifier import NotEnoughText
 from app.ml.records import classify_document, ensure_model_version
 from app.processing.pdf import extract_pages
-from app.schemas import ClassificationOut, DocumentOut, DocumentPageOut, ProcessingOut, SearchOut
+from app.schemas import ClassificationOut, DocumentOut, DocumentPageOut, ProcessingHistoryOut, ProcessingOut, SearchOut
 from app.embeddings.provider import EmbeddingUnavailable
 from app.search.hybrid import hybrid_search
 from app.search.keyword import EmptyQuery, keyword_search
@@ -144,6 +144,14 @@ def classify(document_id: UUID, db: Session = Depends(get_db), user: User = Depe
     db.commit()
     db.refresh(result)
     return result
+
+
+@router.get("/{document_id}/processing", response_model=ProcessingHistoryOut)
+def processing(document_id: UUID, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """The document's latest processing job with its progress, and up to 10 earlier runs."""
+    jobs = owned_document(document_id, db, user).jobs  # newest first
+    out = [ProcessingOut.model_validate(job) for job in jobs[:11]]
+    return ProcessingHistoryOut(current=out[0] if out else None, history=out[1:])
 
 
 @router.post("/{document_id}/process", response_model=ProcessingOut, status_code=status.HTTP_202_ACCEPTED)
