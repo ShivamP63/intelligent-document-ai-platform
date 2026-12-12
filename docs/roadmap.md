@@ -30,3 +30,13 @@ Releases are tagged only when their definition of done is met.
   - [ ] Deploy, with the key on the host.
 - [ ] **M5: Pipeline reliability.** Background processing, retries, visible job state.
 - [ ] **M6: Advanced ML.** Model comparison and experiment tracking.
+- [ ] **M7: MCP server.** Expose the existing search and cited answers to MCP clients (for example
+  Claude Desktop or Claude Code) through the Model Context Protocol. A thin layer over the API: no
+  retrieval or answering of its own, so RAG stays in the backend.
+  - [ ] Read-only tools: `list_documents`, `search_documents` (semantic or keyword, with page
+    excerpts) and `ask_question` (cited answer, or "not in your documents").
+  - [ ] Each call made with the user's own API token, so a client sees only that user's library and
+    the per-user answer limit still applies.
+  - [ ] Runs locally first (stdio) against the live API: no new AWS resources.
+  - [ ] Tests against a real API and database, plus a documented check from an MCP client.
+  - [ ] Later, only with approval: a hosted endpoint on the shared host, with proper authorisation.
