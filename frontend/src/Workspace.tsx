@@ -151,20 +151,24 @@ export default function Workspace({ onSignOut }: { onSignOut: (reason?: string) 
       </div>
     </header>
     <main className="wrap workspace">
-      <h1>Document workspace</h1>
-      <p className="intro">Upload a PDF to read its text page by page{isHostedDemo ? '.' : ', see what type of document it is, search inside your documents and ask them questions.'}</p>
+      <header className="workspace-heading"><div><h1>Document workspace</h1>
+      <p className="intro">Upload a PDF to read its text page by page{isHostedDemo ? '.' : ', see what type of document it is, search inside your documents and ask them questions.'}</p></div><span className="workspace-count">{documents.length} {documents.length === 1 ? 'document' : 'documents'}</span></header>
       {isHostedDemo && <p className="local-note"><strong>Browser-only workspace.</strong> Files and extracted text stay in this browser.</p>}
       <UploadPanel onUpload={upload} onFinished={uploadsFinished} onInvalid={text => setFeedback({ text, error: true })} />
       {feedback && <div className={`feedback ${feedback.error ? 'error' : 'success'}`} role={feedback.error ? 'alert' : 'status'}>
         <span>{feedback.text}</span>
         <button type="button" className="dismiss" aria-label="Dismiss message" onClick={() => setFeedback(null)}>×</button>
       </div>}
-      {!isHostedDemo && documents.length > 0 && <AskPanel onOpen={openHit} onError={reportError} />}
-      {!isHostedDemo && documents.length > 0 && <SearchPanel onOpen={openHit} onError={reportError} />}
-      <div className="workspace-grid">
+      <div className="research-layout">
         <Library documents={documents} loading={loading} selectedId={selectedId} onSelect={setSelectedId} />
-        <Reader document={selected} focusPage={focus?.id === selectedId ? focus : null} onDelete={remove} onError={reportError}
-          onClassify={isHostedDemo ? undefined : classify} onProcess={isHostedDemo ? undefined : reprocess} onShowModel={isHostedDemo ? undefined : () => setShowModel(true)} />
+        <div className="research-main">
+          {!isHostedDemo && documents.length > 0 && <div className="research-tools">
+            <AskPanel onOpen={openHit} onError={reportError} />
+            <SearchPanel onOpen={openHit} onError={reportError} />
+          </div>}
+          <Reader document={selected} focusPage={focus?.id === selectedId ? focus : null} onDelete={remove} onError={reportError}
+            onClassify={isHostedDemo ? undefined : classify} onProcess={isHostedDemo ? undefined : reprocess} onShowModel={isHostedDemo ? undefined : () => setShowModel(true)} />
+        </div>
       </div>
       {!isHostedDemo && <ModelCardDialog open={showModel} onClose={() => setShowModel(false)} />}
     </main>

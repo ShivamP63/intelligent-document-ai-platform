@@ -70,7 +70,7 @@ export default function AuthScreen({ initialMessage, onAuthenticated }: Props) {
       </div>
     </section>
     <div className="art-panel" aria-hidden="true">
-      <img src={paperStudy} alt="" width="960" height="1080" fetchPriority="high" />
+      <img src={paperStudy} alt="" width="960" height="1080" fetchPriority="high" /><div className="art-copy"><p>Document research, with the source in sight.</p><span>Upload. Search. Read. Ask.</span></div>
     </div>
   </main>;
 }
